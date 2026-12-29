@@ -201,6 +201,7 @@ class MainActivity : ComponentActivity() {
                 LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
                 LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
                 LocalUiMode provides uiMode,
+                LocalUiStyle provides uiState.uiStyle,
             ) {
                 KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
                     val swipeDismiss = if (uiState.enableSwipeDismiss) {
