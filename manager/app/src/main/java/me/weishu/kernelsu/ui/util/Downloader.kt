@@ -52,7 +52,16 @@ internal suspend fun isDownloadAvailable(uri: Uri): Boolean = withContext(Dispat
     }.getOrDefault(false)
 }
 
-suspend fun checkNewVersion(): LatestVersionInfo = runCatching {
+suspend fun checkNewVersion(): LatestVersionInfo {
+    // QingSU has no release repository yet. Do not query upstream KernelSU
+    // releases: that would offer the upstream manager (different package name
+    // and signing key) as an "update". Point this at the fork's own GitHub
+    // releases API once it exists; the parsing below is kept for that.
+    return LatestVersionInfo()
+}
+
+@Suppress("unused")
+private suspend fun checkNewVersionUpstream(): LatestVersionInfo = runCatching {
     val url = "https://api.github.com/repos/tiann/KernelSU/releases/latest"
     val request = Request.Builder().url(url).build()
     val json = ksuApp.updateHttpClient.newCall(request).readJson(timeoutMillis = 5_000)

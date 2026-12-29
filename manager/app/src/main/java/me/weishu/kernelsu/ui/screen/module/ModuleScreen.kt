@@ -25,6 +25,8 @@ import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.script.ScriptRepository
 import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.LocalUiStyle
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.SearchStatus
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
@@ -196,6 +198,17 @@ fun ModulePager(
             viewModel.markNeedRefresh()
         },
     )
+
+    if (LocalUiStyle.current == UiStyle.Mochi) {
+        ModulePagerMochi(
+            uiState = rawUiState,
+            confirmDialogState = rawUiState.confirmDialogState,
+            moduleEvent = viewModel.moduleEvent,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
+        return
+    }
 
     when (uiMode) {
         UiMode.Miuix -> ModulePagerMiuix(

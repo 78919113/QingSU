@@ -7,6 +7,8 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.LocalUiStyle
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 
@@ -29,6 +31,11 @@ fun AboutScreen() {
         onBack = dropUnlessResumed { navigator.pop() },
         onOpenLink = uriHandler::openUri,
     )
+
+    if (LocalUiStyle.current == UiStyle.Mochi) {
+        AboutScreenMochi(state, actions)
+        return
+    }
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> AboutScreenMiuix(state, actions)

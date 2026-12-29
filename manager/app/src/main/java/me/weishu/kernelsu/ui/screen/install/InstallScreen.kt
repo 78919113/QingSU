@@ -25,6 +25,8 @@ import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.getKernelVersion
 import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.LocalUiStyle
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.choosekmidialog.ChooseKmiDialog
 import me.weishu.kernelsu.ui.component.dialog.DownloadDialog
@@ -49,6 +51,7 @@ fun InstallScreen() {
     val snackbarHost = remember { SnackbarHostState() }
     val miuixSnackbarHost = remember { MiuixSnackbarHostState() }
     val uiMode = LocalUiMode.current
+    val uiStyle = LocalUiStyle.current
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     var probeJob by remember { mutableStateOf<Job?>(null) }
@@ -112,7 +115,7 @@ fun InstallScreen() {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
+            if (uiMode == UiMode.Material || uiStyle == UiStyle.Mochi) {
                 snackbarHost.showSnackbar(message)
             } else {
                 miuixSnackbarHost.showSnackbar(message)
@@ -286,6 +289,11 @@ fun InstallScreen() {
             forceBackup = it
         }
     )
+
+    if (uiStyle == UiStyle.Mochi) {
+        InstallScreenMochi(state, actions, snackbarHost)
+        return
+    }
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)

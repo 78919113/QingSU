@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -61,6 +62,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -129,6 +131,8 @@ import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 
+private const val UI_STYLE_GUARD_KEY = "ui_style_guard_pending"
+
 class MainActivity : ComponentActivity() {
 
     private val intentChannel = Channel<Intent>(capacity = Channel.BUFFERED)
@@ -151,6 +155,17 @@ class MainActivity : ComponentActivity() {
 
         if (savedInstanceState == null) intent?.let { intentChannel.trySend(it) }
 
+        // Crash-loop guard for component-library styles: if the previous
+        // launch died while a risky style was still proving itself, fall
+        // back to the warm style so the user can always get back in.
+        val stylePrefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        if (savedInstanceState == null && stylePrefs.getBoolean(UI_STYLE_GUARD_KEY, false)) {
+            stylePrefs.edit()
+                .putString("ui_style", UiStyle.Warm.value)
+                .remove(UI_STYLE_GUARD_KEY)
+                .commit()
+        }
+
         setContent {
             val viewModel = viewModel<MainActivityViewModel>()
             val moduleViewModel = viewModel<ModuleViewModel>()
@@ -158,6 +173,17 @@ class MainActivity : ComponentActivity() {
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
             val appSettings = uiState.appSettings
             val uiMode = uiState.uiMode
+
+            LaunchedEffect(uiState.uiStyle) {
+                val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+                if (uiState.uiStyle == UiStyle.Mochi || uiState.uiStyle == UiStyle.Meow) {
+                    prefs.edit().putBoolean(UI_STYLE_GUARD_KEY, true).commit()
+                    delay(3000)
+                    prefs.edit().remove(UI_STYLE_GUARD_KEY).apply()
+                } else {
+                    prefs.edit().remove(UI_STYLE_GUARD_KEY).apply()
+                }
+            }
             val darkMode = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && isSystemInDarkTheme())
 
             DisposableEffect(darkMode) {
@@ -201,6 +227,7 @@ class MainActivity : ComponentActivity() {
                 LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
                 LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
                 LocalUiMode provides uiMode,
+                LocalUiStyle provides uiState.uiStyle,
             ) {
                 KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
                     val swipeDismiss = if (uiState.enableSwipeDismiss) {
@@ -299,7 +326,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    when (uiMode) {
+                    // Mochi style avoids the Miuix layer-capture backdrop path
+                    // entirely (ColorOS/Dimensity GPU crash class); its glass
+                    // is plain translucent surfaces.
+                    when (if (uiState.uiStyle == UiStyle.Mochi) UiMode.Material else uiMode) {
                         UiMode.Material -> androidx.compose.material3.Scaffold(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ) {
@@ -349,7 +379,8 @@ fun MainScreen(
     val navController = LocalNavigator.current
     val enableBlur = LocalEnableBlur.current
     val enableFloatingBottomBar = LocalEnableFloatingBottomBar.current
-    val useNavigationRail = useNavigationRail(enableFloatingBottomBar)
+    val uiStyle = LocalUiStyle.current
+    val useNavigationRail = uiStyle != UiStyle.Mochi && useNavigationRail(enableFloatingBottomBar)
     val uiMode = LocalUiMode.current
     val isFullFeatured = Natives.isFullFeatured()
     val glassRailState = if (useNavigationRail && uiMode == UiMode.Miuix && isFullFeatured) {
@@ -432,7 +463,7 @@ fun MainScreen(
         UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
         UiMode.Miuix -> MiuixTheme.colorScheme.surface
     }
-    val blurBackdrop = rememberBlurBackdrop(uiMode == UiMode.Miuix && enableBlur && !useNavigationRail && !enableFloatingBottomBar)
+    val blurBackdrop = rememberBlurBackdrop(uiStyle != UiStyle.Mochi && uiMode == UiMode.Miuix && enableBlur && !useNavigationRail && !enableFloatingBottomBar)
 
     val backdrop = rememberLayerBackdrop(backgroundColor = surfaceColor)
 
@@ -467,7 +498,7 @@ fun MainScreen(
                             mode = pagerMode,
                             enabled = isFullFeatured,
                         )
-                        .then(if (enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier),
+                        .then(if (uiStyle != UiStyle.Mochi && enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier),
                     state = mainPagerState.pagerState,
                     beyondViewportPageCount = if (contentReady) 3 else 0,
                     overscrollEffect = null,

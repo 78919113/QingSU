@@ -28,6 +28,12 @@ protobuf = "0.10.1"
 protobuf-protoc = "4.36.2"
 commons-compress = "1.28.0"
 xz = "1.12"
+mochi = "0.8.5"
+meowui = "0.1.5"
+komoui = "0.6.0"
+collections-immutable = "0.5.2"
+kyant-backdrop = "1.0.6"
+kyant-capsule = "2.1.3"
 
 [plugins]
 agp-app = { id = "com.android.application", version.ref = "agp" }
@@ -103,3 +109,11 @@ protobuf-kotlin-lite = { module = "com.google.protobuf:protobuf-kotlin-lite", ve
 protobuf-protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf-protoc" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
 xz = { module = "org.tukaani:xz", version.ref = "xz" }
+
+# QingSU v4 switchable component libraries
+mochi-compose = { module = "io.github.feice11:mochi-compose", version.ref = "mochi" }
+meowui = { module = "io.github.lingqiqi5211.meowui:meowui", version.ref = "meowui" }
+komoui = { module = "io.github.derangga:komoui", version.ref = "komoui" }
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "collections-immutable" }
+kyant-backdrop = { module = "io.github.kyant0:backdrop", version.ref = "kyant-backdrop" }
+kyant-capsule = { module = "io.github.kyant0:capsule", version.ref = "kyant-capsule" }

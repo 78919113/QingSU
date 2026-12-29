@@ -22,13 +22,19 @@ fun MaterialKernelSUTheme(
     val amoledMode = appSettings.colorMode.isAmoled
     val dynamicColor = appSettings.keyColor == 0
 
-    val colorScheme = rememberKernelSUColorScheme(
+    val generatedScheme = rememberKernelSUColorScheme(
         seedColor = if (dynamicColor) Color.Unspecified else Color(appSettings.keyColor),
         isDark = darkTheme,
         isAmoled = amoledMode,
         paletteStyle = appSettings.paletteStyle,
         colorSpec = appSettings.colorSpec,
     )
+
+    val colorScheme = if (appSettings.keyColor == qingSuWarmKeyColor) {
+        generatedScheme.withWarmMoodPalette(darkTheme).amoledBackground(amoledMode)
+    } else {
+        generatedScheme
+    }
 
     LaunchedEffect(darkTheme) {
         val window = (context as? Activity)?.window ?: return@LaunchedEffect

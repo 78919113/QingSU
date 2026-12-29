@@ -11,8 +11,10 @@ import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.magica.BootCompletedReceiver
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoSort
 import me.weishu.kernelsu.ui.theme.PaletteStyle
+import me.weishu.kernelsu.ui.theme.qingSuWarmKeyColor
 import me.weishu.kernelsu.ui.util.execKsud
 import me.weishu.kernelsu.ui.util.getFeaturePersistValue
 import me.weishu.kernelsu.ui.util.getFeatureStatus
@@ -42,6 +44,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
         set(value) = prefs.edit { putString("ui_mode", value) }
 
+    override var uiStyle: String
+        get() = prefs.getString("ui_style", UiStyle.DEFAULT_VALUE) ?: UiStyle.DEFAULT_VALUE
+        set(value) = prefs.edit { putString("ui_style", value) }
+
     override var checkUpdate: Boolean
         get() = prefs.getBoolean("check_update", true)
         set(value) = prefs.edit { putBoolean("check_update", value) }
@@ -63,7 +69,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         set(value) = prefs.edit { putBoolean("miuix_pure_black", value) }
 
     override var keyColor: Int
-        get() = prefs.getInt("key_color", 0)
+        // Fresh installs default to the warm after-rain palette; the brand
+        // sky blue stays selectable in color settings. A stored 0 still
+        // means "dynamic color" for users who explicitly picked it.
+        get() = prefs.getInt("key_color", qingSuWarmKeyColor)
         set(value) = prefs.edit { putInt("key_color", value) }
 
     override var colorStyle: String

@@ -13,6 +13,8 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.LocalUiStyle
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.util.SulogEntry
@@ -55,6 +57,11 @@ fun SulogScreen() {
         onToggleFilter = viewModel::toggleFilter,
         onSelectFile = viewModel::refresh,
     )
+
+    if (LocalUiStyle.current == UiStyle.Mochi) {
+        SulogScreenMochi(state, actions)
+        return
+    }
 
     when (uiMode) {
         UiMode.Material -> SulogScreenMaterial(state, actions)

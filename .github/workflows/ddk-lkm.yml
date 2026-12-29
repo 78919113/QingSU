@@ -39,6 +39,10 @@ jobs:
     steps:
     - name: Checkout source code
       uses: actions/checkout@v7
+      with:
+        # Full history so the LKM version (30000 + commit count, see
+        # kernel/Kbuild) matches the manager versionCode from the same run.
+        fetch-depth: 0
 
     - name: Build kernelsu.ko
       env:
@@ -46,7 +50,8 @@ jobs:
         EXPECTED_SIZE: ${{ inputs.expected_size }}
         EXPECTED_HASH: ${{ inputs.expected_hash }}
       run: |
-        git config --global --add safe.directory /__w/KernelSU/KernelSU
+        git config --global --add safe.directory '*'
+        echo "QingSU LKM version will be $((30000 + $(git rev-list --count HEAD)))"
 
         cd kernel
 

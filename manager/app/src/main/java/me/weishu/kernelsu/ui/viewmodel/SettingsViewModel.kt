@@ -94,6 +94,7 @@ class SettingsViewModel(
             _uiState.update {
                 it.copy(
                     uiMode = uiMode,
+                    uiStyle = repo.uiStyle,
                     checkUpdate = checkUpdate,
                     checkModuleUpdate = checkModuleUpdate,
                     themeMode = themeMode,
@@ -167,6 +168,11 @@ class SettingsViewModel(
         repo.uiMode = mode
         repo.themeMode = newThemeMode
         _uiState.update { it.copy(uiMode = mode, themeMode = newThemeMode) }
+    }
+
+    fun setUiStyle(style: String) {
+        repo.uiStyle = style
+        _uiState.update { it.copy(uiStyle = style) }
     }
 
     fun setCheckModuleUpdate(enabled: Boolean) {
