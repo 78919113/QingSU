@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,14 +58,13 @@ import io.github.lingqiqi5211.meowui.theme.MeowTheme
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalMainPagerState
+import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
 import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import ui.feice.mochi.basic.MochiButton
 import ui.feice.mochi.basic.MochiSurface
 import ui.feice.mochi.basic.Text as MochiText
-import ui.feice.mochi.theme.ColorSchemeMode
 import ui.feice.mochi.theme.MochiTheme
-import ui.feice.mochi.theme.ThemeController
 
 /**
  * QingSU v4: home screen rendered by the selected component library.
@@ -196,13 +194,7 @@ private val WarmSeed = Color(0xFFC58A3A)
 
 @Composable
 private fun MochiHome(data: HomeData, dark: Boolean, bottomInnerPadding: Dp) {
-    val controller = remember(dark) {
-        ThemeController(
-            colorSchemeMode = if (dark) ColorSchemeMode.Dark else ColorSchemeMode.Light,
-            keyColor = WarmSeed,
-        )
-    }
-    MochiTheme(controller = controller) {
+    MochiQingTheme {
         val colors = MochiTheme.colorScheme
         val text = MochiTheme.textStyles
         Column(
