@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.LocalUiStyle
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
@@ -33,6 +35,7 @@ import me.weishu.kernelsu.ui.viewmodel.getTemplateInfoById
 @Composable
 fun AppProfileScreen(uid: Int) {
     val uiMode = LocalUiMode.current
+    val uiStyle = LocalUiStyle.current
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
@@ -78,7 +81,7 @@ fun AppProfileScreen(uid: Int) {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
+            if (uiMode == UiMode.Material || uiStyle == UiStyle.Mochi) {
                 snackbarHost.showSnackbar(message)
             } else {
                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -132,13 +135,22 @@ fun AppProfileScreen(uid: Int) {
                     showMessage(failToUpdateAppProfile)
                 } else {
                     profile = profileToSave
-                    if (uiMode == UiMode.Material) {
+                    if (uiMode == UiMode.Material || uiStyle == UiStyle.Mochi) {
                         viewModel.loadAppList()
                     }
                 }
             }
         },
     )
+
+    if (uiStyle == UiStyle.Mochi) {
+        AppProfileScreenMochi(
+            state = state,
+            actions = actions,
+            snackBarHost = snackbarHost,
+        )
+        return
+    }
 
     when (uiMode) {
         UiMode.Miuix -> AppProfileScreenMiuix(
