@@ -7,8 +7,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReadMore
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Security
@@ -37,8 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
@@ -49,7 +49,7 @@ import me.weishu.kernelsu.toRootProfileFlags
 import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.mochi.MochiDivider
-import me.weishu.kernelsu.ui.component.mochi.MochiIconRow
+import me.weishu.kernelsu.ui.component.mochi.MochiGlassCard
 import me.weishu.kernelsu.ui.component.mochi.MochiPage
 import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
 import me.weishu.kernelsu.ui.component.mochi.MochiRow
@@ -57,6 +57,7 @@ import me.weishu.kernelsu.ui.component.mochi.MochiSearchField
 import me.weishu.kernelsu.ui.component.mochi.MochiSection
 import me.weishu.kernelsu.ui.component.mochi.MochiSegmentedRow
 import me.weishu.kernelsu.ui.component.mochi.MochiSwitchRow
+import me.weishu.kernelsu.ui.component.mochi.QingLayout
 import me.weishu.kernelsu.ui.component.profile.SELinuxDomainRegex
 import me.weishu.kernelsu.ui.component.profile.dialogs.MultiSelectDialog
 import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
@@ -115,7 +116,7 @@ fun AppProfileScreenMochi(
             ) {
                 if (showAppActions && showActions) {
                     val userId = state.uid / 100000
-                    MochiSection {
+                    MochiSection(header = stringResource(R.string.settings)) {
                         MochiRow(
                             title = stringResource(R.string.launch_app),
                             onClick = {
@@ -157,7 +158,7 @@ fun AppProfileScreenMochi(
                         AppIconImage(
                             packageInfo = state.appGroup.primary.packageInfo,
                             label = state.appGroup.primary.label,
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(56.dp),
                         )
                     },
                     appUid = state.uid,
@@ -243,30 +244,51 @@ private fun AppProfileInnerMochi(
         }
     }.joinToString("\n")
 
-    MochiSection {
-        MochiRow(
-            title = appLabel,
-            subtitle = subtitle,
-            leading = appIcon,
-        )
+    // App identity: glass hero card, icon / name / package hierarchy.
+    val colors = MochiTheme.colorScheme
+    val text = MochiTheme.textStyles
+    MochiGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        radius = 32.dp,
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = QingLayout.rowInset, vertical = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            appIcon()
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                MochiText(
+                    appLabel,
+                    style = text.titleLarge,
+                    color = colors.onSurface,
+                )
+                MochiText(
+                    subtitle,
+                    style = text.footnote,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+    }
+
+    // Authorization switch + profile mode in one grouped card.
+    MochiSection(header = stringResource(R.string.superuser)) {
         if (!isSpecialApp) {
-            MochiDivider()
             MochiSwitchRow(
                 title = stringResource(R.string.superuser),
+                subtitle = mode.text,
                 checked = isRootGranted,
                 icon = Icons.Filled.Security,
                 onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
             )
+            MochiDivider()
         }
-        MochiDivider()
-        MochiIconRow(
-            title = stringResource(R.string.profile),
-            subtitle = mode.text,
-            icon = Icons.Filled.AccountCircle,
-        )
-    }
-
-    MochiSection {
         MochiSegmentedRow(
             title = stringResource(R.string.profile),
             items = listOf(
@@ -360,7 +382,7 @@ private fun AppProfileConfigMochi(
     enabled: Boolean,
     onProfileChange: (Natives.Profile) -> Unit,
 ) {
-    MochiSection {
+    MochiSection(header = stringResource(R.string.profile_custom)) {
         MochiSwitchRow(
             title = stringResource(R.string.profile_umount_modules),
             subtitle = stringResource(R.string.profile_umount_modules_summary),
@@ -436,10 +458,9 @@ private fun TemplateConfigMochi(
         )
     }
 
-    MochiSection {
+    MochiSection(header = stringResource(R.string.profile_template)) {
         MochiRow(
-            title = stringResource(R.string.profile_template),
-            subtitle = template.ifEmpty { "None" },
+            title = template.ifEmpty { "None" },
             trailing = if (noTemplates) {
                 {
                     Icon(
@@ -481,7 +502,7 @@ private fun RootProfileConfigMochi(
     profile: Natives.Profile,
     onProfileChange: (Natives.Profile) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(QingLayout.sectionGap)) {
         UidGidPanelMochi(
             enabled = enabled,
             uid = profile.uid,
@@ -556,7 +577,7 @@ private fun ProfileIdFieldMochi(
         return
     }
     Column(
-        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier = Modifier.padding(horizontal = QingLayout.rowInset, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MochiText(label, style = text.footnote, color = colors.onSurfaceVariant)
@@ -581,7 +602,7 @@ private fun UidGidPanelMochi(
     onUidChange: (Int) -> Unit,
     onGidChange: (Int) -> Unit,
 ) {
-    MochiSection {
+    MochiSection(header = "UID / GID") {
         ProfileIdFieldMochi("UID", uid, enabled, onUidChange)
         MochiDivider()
         ProfileIdFieldMochi("GID", gid, enabled, onGidChange)
@@ -622,14 +643,14 @@ private fun GroupsPanelMochi(
         )
     }
 
-    MochiSection {
+    MochiSection(header = stringResource(R.string.profile_groups)) {
         MochiRow(
-            title = stringResource(R.string.profile_groups),
-            subtitle = if (selected.isEmpty()) {
+            title = if (selected.isEmpty()) {
                 "None"
             } else {
                 selected.joinToString(", ") { it.display }
             },
+            subtitle = "${selected.size} / 32",
             onClick = if (enabled) {
                 { showDialog.value = true }
             } else {
@@ -674,10 +695,9 @@ private fun MountNameSpacePanelMochi(
         )
     }
 
-    MochiSection {
+    MochiSection(header = stringResource(R.string.profile_namespace)) {
         MochiRow(
-            title = stringResource(R.string.profile_namespace),
-            subtitle = selectedOption.label,
+            title = selectedOption.label,
             onClick = if (enabled) {
                 { showDialog.value = true }
             } else {
@@ -717,14 +737,14 @@ private fun RootProfileFlagPanelMochi(
         )
     }
 
-    MochiSection {
+    MochiSection(header = stringResource(R.string.profile_flags)) {
         MochiRow(
-            title = stringResource(R.string.profile_flags),
-            subtitle = if (selectedFlags.isEmpty()) {
+            title = if (selectedFlags.isEmpty()) {
                 "None"
             } else {
                 selectedFlags.joinToString(", ") { it.display }
             },
+            subtitle = "${selectedFlags.size} / ${Natives.Profile.RootProfileFlag.entries.size}",
             onClick = if (enabled) {
                 { showDialog.value = true }
             } else {
@@ -762,14 +782,14 @@ private fun CapsPanelMochi(
         )
     }
 
-    MochiSection {
+    MochiSection(header = stringResource(R.string.profile_capabilities)) {
         MochiRow(
-            title = stringResource(R.string.profile_capabilities),
-            subtitle = if (selectedCaps.isEmpty()) {
+            title = if (selectedCaps.isEmpty()) {
                 "None"
             } else {
                 selectedCaps.joinToString(", ") { it.display }
             },
+            subtitle = "${selectedCaps.size} / ${Capabilities.entries.size}",
             onClick = if (enabled) {
                 { showDialog.value = true }
             } else {
@@ -800,10 +820,9 @@ private fun SELinuxPanelMochi(
         )
     }
 
-    MochiSection {
+    MochiSection(header = stringResource(R.string.profile_selinux_context)) {
         MochiRow(
-            title = stringResource(R.string.profile_selinux_context),
-            subtitle = context.ifEmpty { "—" },
+            title = context.ifEmpty { "—" },
             onClick = if (enabled) {
                 { showDialog.value = true }
             } else {
@@ -829,7 +848,9 @@ private fun SELinuxDialogMochi(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.profile_selinux_context)) },
         text = {
-            Column {
+            val colors = MochiTheme.colorScheme
+            val text = MochiTheme.textStyles
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = currentDomain,
                     onValueChange = { currentDomain = it },
@@ -842,6 +863,14 @@ private fun SELinuxDialogMochi(
                     ),
                     singleLine = true,
                 )
+                if (!isDomainValid) {
+                    MochiText(
+                        stringResource(R.string.script_param_invalid),
+                        style = text.footnote,
+                        color = colors.error,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = currentRules,
@@ -853,6 +882,14 @@ private fun SELinuxDialogMochi(
                     minLines = 3,
                     maxLines = 10,
                 )
+                if (rulesValidity == false) {
+                    MochiText(
+                        stringResource(R.string.script_param_invalid),
+                        style = text.footnote,
+                        color = colors.error,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
             }
         },
         confirmButton = {
