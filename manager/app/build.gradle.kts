@@ -23,8 +23,11 @@ val managerVersionCode = rootProject.extra["managerVersionCode"] as Int
 val managerVersionName = rootProject.extra["managerVersionName"] as String
 
 val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
-val defaultManagerPackageName = if (isPrBuild) "me.weishu.kernelsu.pr" else "me.weishu.kernelsu"
-val defaultManagerName = if (isPrBuild) "KernelSU PR" else "KernelSU"
+// QingSU brand defaults. To rename/repackage the fork, change these two lines
+// and keep kernel/Kbuild, userspace/ksud/build.rs and the workflows in sync
+// (see README.md, "Renaming / repackaging").
+val defaultManagerPackageName = if (isPrBuild) "com.qingsu.manager.pr" else "com.qingsu.manager"
+val defaultManagerName = if (isPrBuild) "QingSU PR" else "QingSU"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
 
