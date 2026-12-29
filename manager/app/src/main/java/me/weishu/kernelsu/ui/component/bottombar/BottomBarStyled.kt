@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,12 +41,10 @@ import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalMainPagerState
 import me.weishu.kernelsu.ui.UiStyle
+import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import ui.feice.mochi.basic.MochiTabBar
 import ui.feice.mochi.basic.MochiTabItem
-import ui.feice.mochi.theme.ColorSchemeMode
-import ui.feice.mochi.theme.MochiTheme
-import ui.feice.mochi.theme.ThemeController
 
 private data class StyledNavItem(val label: String, val icon: ImageVector, val badge: String?)
 
@@ -80,14 +77,18 @@ fun BottomBarStyled(style: UiStyle, navigationBadge: NavigationBadgeState) {
     val dark = isInDarkTheme()
     when (style) {
         UiStyle.Mochi -> {
-            val controller = remember(dark) {
-                ThemeController(
-                    colorSchemeMode = if (dark) ColorSchemeMode.Dark else ColorSchemeMode.Light,
-                    keyColor = Color(0xFFC58A3A),
-                )
-            }
-            MochiTheme(controller = controller) {
-                MochiTabBar(
+            // Explicit scheme via MochiQingTheme; seed generation crashes
+            // against material-color-utilities 6.1.0 (see MochiKit).
+            MochiQingTheme {
+                // Floating capsule: page margins + nav-bar clearance so
+                // the glass bar hovers like iOS instead of hugging edges.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                ) {
+                    MochiTabBar(
                     selectedIndex = selected,
                     onSelect = { pagerState.animateToPage(it) },
                     items = items.map { item ->
@@ -95,13 +96,15 @@ fun BottomBarStyled(style: UiStyle, navigationBadge: NavigationBadgeState) {
                             Icon(item.icon, item.label, tint = tint)
                         }
                     }.toImmutableList(),
-                )
+                    )
+                }
             }
         }
 
         UiStyle.Meow -> {
+            // Miuix branch: see MeowHome for why MaterialExpressive crashes.
             MeowTheme(
-                style = MeowUiStyle.MaterialExpressive,
+                style = MeowUiStyle.Miuix,
                 darkTheme = dark,
                 dynamicColor = false,
                 seedColor = Color(0xFFC58A3A),
