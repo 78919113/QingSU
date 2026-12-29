@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFFFF</color>
-    <color name="ic_launcher_foreground">#FF1E110D</color>
-    <color name="ic_splash_background">#FFF5F5F5</color>
+    <!-- QingSU brand: pale clear-sky background, sky-blue foreground -->
+    <color name="ic_launcher_background">#FFEAF7FF</color>
+    <color name="ic_launcher_foreground">#FF1B9BD8</color>
+    <color name="ic_splash_background">#FFEAF7FF</color>
 </resources>
