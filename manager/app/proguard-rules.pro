@@ -49,3 +49,17 @@
 # (run #62).
 -dontwarn com.tencent.mmkv.**
 -dontwarn java.lang.invoke.**
+
+# Exact missing classes from run #64 (wildcard rules above did not cover
+# these java.* references in R8).
+-dontwarn sun.misc.Unsafe
+-dontwarn java.lang.invoke.MethodHandles
+-dontwarn java.lang.invoke.MethodHandles$Lookup
+-dontwarn java.lang.invoke.VarHandle
+-dontwarn java.lang.foreign.Arena
+-dontwarn java.lang.foreign.Linker
+-dontwarn java.lang.foreign.MemoryLayout
+-dontwarn java.lang.foreign.MemorySegment
+-dontwarn java.lang.foreign.SegmentAllocator
+-dontwarn java.lang.foreign.SymbolLookup
+-dontwarn java.lang.foreign.ValueLayout
