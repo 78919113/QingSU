@@ -465,7 +465,7 @@ private fun SupportLinks(
                     tint = colorScheme.onBackground,
                 )
             },
-            onClick = { onOpenUrl("https://patreon.com/weishu") },
+            onClick = { onOpenUrl("https://github.com/tiann/KernelSU") },
         )
         ArrowPreference(
             title = stringResource(R.string.home_learn_kernelsu),
