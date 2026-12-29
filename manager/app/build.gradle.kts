@@ -1,3 +1,4 @@
+// QingSU formal release build (signed with the QingSU release key).
 @file:Suppress("UnstableApiUsage")
 
 import com.google.protobuf.gradle.id
