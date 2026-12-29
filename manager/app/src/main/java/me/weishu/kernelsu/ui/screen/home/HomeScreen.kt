@@ -18,6 +18,8 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.magica.MagicaService
 import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.LocalUiStyle
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.navigation3.Navigator
@@ -61,6 +63,17 @@ fun HomePager(
             }
         },
     )
+
+    val uiStyle = LocalUiStyle.current
+    if (uiStyle != UiStyle.Warm) {
+        StyledHomePager(
+            style = uiStyle,
+            state = uiState,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
+        return
+    }
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> HomePagerMiuix(
