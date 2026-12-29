@@ -9,3 +9,8 @@ __pycache__
 /dist
 /repack-config.json
 /userspace/ksud/.lkm_image_bootstrap.o
+
+# Signing material must never be committed (QingSU)
+*.jks
+*.keystore
+*.p12
