@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.screen.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,9 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.Adb
 import androidx.compose.material.icons.filled.BugReport
@@ -27,6 +31,7 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,12 +53,15 @@ import me.weishu.kernelsu.ui.component.material.SendLogBottomSheet
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.mochi.MochiDivider
 import me.weishu.kernelsu.ui.component.mochi.MochiFilterChip
+import me.weishu.kernelsu.ui.component.mochi.MochiGlassCard
 import me.weishu.kernelsu.ui.component.mochi.MochiIconRow
 import me.weishu.kernelsu.ui.component.mochi.MochiPage
 import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
 import me.weishu.kernelsu.ui.component.mochi.MochiSection
+import me.weishu.kernelsu.ui.component.mochi.MochiSectionHeader
 import me.weishu.kernelsu.ui.component.mochi.MochiSegmentedRow
 import me.weishu.kernelsu.ui.component.mochi.MochiSwitchRow
+import me.weishu.kernelsu.ui.component.mochi.QingLayout
 import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
 import ui.feice.mochi.basic.Text as MochiText
 import ui.feice.mochi.theme.MochiTheme
@@ -86,6 +95,8 @@ private fun SettingMochiContent(
     actions: SettingsScreenActions,
     bottomInnerPadding: Dp,
 ) {
+    val colors = MochiTheme.colorScheme
+    val text = MochiTheme.textStyles
     val snackBarHost = remember { SnackbarHostState() }
     val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
     var showBottomSheet by remember { mutableStateOf(false) }
@@ -102,7 +113,7 @@ private fun SettingMochiContent(
         ) {
             // Updates
             KsuIsValid {
-                MochiSection {
+                MochiSection(header = stringResource(R.string.module_update)) {
                     MochiSwitchRow(
                         title = stringResource(R.string.settings_check_update),
                         subtitle = stringResource(R.string.settings_check_update_summary),
@@ -122,7 +133,7 @@ private fun SettingMochiContent(
             }
 
             // Appearance: UI mode, component library, theme
-            MochiSection {
+            MochiSection(header = stringResource(R.string.settings_theme_group_interface)) {
                 MochiSegmentedRow(
                     title = stringResource(R.string.settings_ui_mode),
                     subtitle = stringResource(R.string.settings_ui_mode_summary),
@@ -155,7 +166,7 @@ private fun SettingMochiContent(
 
             // App profile template
             KsuIsValid {
-                MochiSection {
+                MochiSection(header = stringResource(R.string.profile)) {
                     MochiIconRow(
                         title = stringResource(R.string.settings_profile_template),
                         subtitle = stringResource(R.string.settings_profile_template_summary),
@@ -167,7 +178,7 @@ private fun SettingMochiContent(
 
             // Kernel features
             KsuIsValid {
-                MochiSection {
+                MochiSection(header = stringResource(R.string.home_system_info)) {
                     MochiChipPickerRow(
                         title = stringResource(R.string.settings_sucompat),
                         subtitle = featureSummary(
@@ -285,12 +296,15 @@ private fun SettingMochiContent(
                 }
             }
 
-            // Kernel uninstall (LKM mode only)
+            // Kernel uninstall (LKM mode only): danger action gets its
+            // own error-tinted glass card, apart from the normal groups.
             if (uiState.isLkmMode) {
-                MochiSection {
-                    MochiIconRow(
-                        title = stringResource(R.string.settings_uninstall),
-                        icon = Icons.Filled.Delete,
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MochiSectionHeader(stringResource(R.string.settings_uninstall))
+                    MochiGlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.errorContainer.copy(alpha = 0.55f),
+                        contentColor = colors.onErrorContainer,
                         // Late-load mode cannot uninstall; a null onClick
                         // also drops the chevron, matching a disabled row.
                         onClick = if (uiState.isLateLoadMode) {
@@ -298,12 +312,59 @@ private fun SettingMochiContent(
                         } else {
                             { showUninstallDialog.value = true }
                         },
-                    )
+                    ) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    horizontal = QingLayout.rowInset,
+                                    vertical = 16.dp,
+                                ),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(colors.error.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Filled.Delete,
+                                    null,
+                                    tint = if (uiState.isLateLoadMode) {
+                                        colors.onSurfaceVariant
+                                    } else {
+                                        colors.error
+                                    },
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
+                            MochiText(
+                                stringResource(R.string.settings_uninstall),
+                                style = text.body,
+                                color = if (uiState.isLateLoadMode) {
+                                    colors.onSurfaceVariant
+                                } else {
+                                    colors.error
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (!uiState.isLateLoadMode) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    null,
+                                    tint = colors.error.copy(alpha = 0.6f),
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            // About
-            MochiSection {
+            // Support / about
+            MochiSection(header = stringResource(R.string.module_repo_support)) {
                 MochiIconRow(
                     title = stringResource(R.string.send_log),
                     icon = Icons.Filled.BugReport,
@@ -354,10 +415,10 @@ private fun MochiChipPickerRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = QingLayout.rowInset, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column {
             MochiText(title, style = text.body, color = colors.onSurface)
             if (subtitle != null) {
                 MochiText(subtitle, style = text.footnote, color = colors.onSurfaceVariant)
