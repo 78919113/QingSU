@@ -34,3 +34,8 @@
 
 # JetBrains nullability annotations are compile-time only.
 -dontwarn org.jetbrains.annotations.**
+
+# kyant backdrop/shapes classes referenced by Mochi's glass components are
+# not on the runtime classpath; the glass code paths QingSU uses do not
+# load them (run #58 still failed on com.kyant.backdrop.Backdrop).
+-dontwarn com.kyant.**
