@@ -16,5 +16,5 @@ data class MainActivityUiState(
     val pagerInterceptionMode: Int,
     val moduleDescriptionMaxLines: Int = 4,
     val uiMode: UiMode,
-    val uiStyle: UiStyle = UiStyle.Warm,
+    val uiStyle: UiStyle = UiStyle.Mochi,
 )
