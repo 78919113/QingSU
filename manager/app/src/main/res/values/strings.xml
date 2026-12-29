@@ -263,6 +263,8 @@
     <string name="ui_style_meow">MeowUI</string>
     <string name="ui_style_komo">KomoUI</string>
     <string name="ui_style_opuix">Opuix Warm Paper</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_apps_found">No apps found</string>
     <string name="home_quick_actions">Quick actions</string>
     <string name="home_install">Install / Update</string>
     <string name="settings_ui_mode">UI Style</string>
