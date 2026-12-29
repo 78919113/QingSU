@@ -3,3 +3,34 @@
 
 # Commons-compress
 -dontwarn com.github.luben.zstd.**
+
+# QingSU v4 component libraries (Mochi / MeowUI / KomoUI).
+# These libraries ship their own consumer rules where needed (Mochi and
+# MeowUI do; KomoUI ships none and needs none for its own classes).
+# The rules below only silence references to classes that are absent from
+# the runtime classpath and never loaded by the code paths QingSU uses,
+# so R8 does not abort with "Missing class" errors. They intentionally
+# do not keep any library classes, to avoid APK bloat.
+
+# Compiled against an older Compose runtime: these internal annotation /
+# lambda helper classes were removed or renamed in the Compose runtime
+# version QingSU builds with. They are compile-time markers only.
+-dontwarn androidx.compose.runtime.internal.ComposableLambda
+-dontwarn androidx.compose.runtime.internal.ComposableLambda**
+-dontwarn androidx.compose.runtime.internal.FunctionKeyMeta
+-dontwarn androidx.compose.runtime.internal.StabilityInferred
+
+# material-kolor / Mochi reference the kyant m3color classes, which are
+# not on the runtime classpath in the split material-kolor release;
+# the color code paths QingSU uses do not load them.
+-dontwarn com.example.kyant.m3color.**
+
+# KomoUI's Avatar/calendar components reference Coil, Ktor and
+# kotlinx-datetime, which QingSU deliberately excludes from the
+# dependency graph (see app/build.gradle.kts) and never calls.
+-dontwarn coil3.**
+-dontwarn io.ktor.**
+-dontwarn kotlinx.datetime.**
+
+# JetBrains nullability annotations are compile-time only.
+-dontwarn org.jetbrains.annotations.**
