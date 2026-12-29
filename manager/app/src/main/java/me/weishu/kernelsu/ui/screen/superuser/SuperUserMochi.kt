@@ -129,7 +129,7 @@ private fun SuperUserMochiContent(
     val onRefresh = {
         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
         actions.onRefresh()
-        refreshTick.intValue++
+        refreshTick.intValue += 1
     }
 
     PullToRefreshBox(
