@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.screen.sulog
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -47,20 +47,25 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
 import me.weishu.kernelsu.ui.component.mochi.MochiDivider
 import me.weishu.kernelsu.ui.component.mochi.MochiEmptyState
 import me.weishu.kernelsu.ui.component.mochi.MochiFilterChip
+import me.weishu.kernelsu.ui.component.mochi.MochiGlassCard
 import me.weishu.kernelsu.ui.component.mochi.MochiNoticeCard
 import me.weishu.kernelsu.ui.component.mochi.MochiPrimaryButton
 import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
 import me.weishu.kernelsu.ui.component.mochi.MochiRow
 import me.weishu.kernelsu.ui.component.mochi.MochiSearchField
 import me.weishu.kernelsu.ui.component.mochi.MochiSection
+import me.weishu.kernelsu.ui.component.mochi.MochiSectionHeader
+import me.weishu.kernelsu.ui.component.mochi.QingLayout
 import me.weishu.kernelsu.ui.util.SulogEntry
 import me.weishu.kernelsu.ui.util.SulogEventFilter
 import ui.feice.mochi.basic.MochiButtonStyle
@@ -74,9 +79,12 @@ import ui.feice.mochi.theme.MochiTheme
  * Functionally identical to [SulogScreenMaterial]; only the layout and
  * components differ. The entry list can be long, so this page builds its
  * own large-title [LazyColumn] instead of using MochiPage (which scrolls
- * internally and must not nest a lazy list). Plain translucent surfaces
- * only, no backdrop or layer-capture effects (ColorOS / Dimensity crash
- * lesson).
+ * internally and must not nest a lazy list). iOS-refined skeleton (v6):
+ * large-title block with subtitle, one search + filter control block,
+ * then log rows grouped inside glass cards (chunked so the list stays
+ * lazy) with inset dividers. Spacing uses QingLayout tokens / the
+ * 8-12-14-16-20-24 ladder only. Plain translucent surfaces only, no
+ * backdrop or layer-capture effects (ColorOS / Dimensity crash lesson).
  */
 @Composable
 fun SulogScreenMochi(
@@ -140,15 +148,19 @@ fun SulogScreenMochi(
                     .fillMaxSize()
                     .statusBarsPadding(),
                 contentPadding = PaddingValues(
-                    start = 20.dp,
-                    end = 20.dp,
-                    top = 12.dp,
-                    bottom = 48.dp,
+                    start = QingLayout.pagePadding,
+                    end = QingLayout.pagePadding,
+                    top = 16.dp,
+                    bottom = QingLayout.sectionGap,
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item(key = "header") {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // iOS large-title block: nav actions, 34sp title,
+                    // quiet 15sp subtitle (same hierarchy as MochiPage).
+                    Column(
+                        modifier = Modifier.padding(bottom = QingLayout.sectionGap),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -175,11 +187,22 @@ fun SulogScreenMochi(
                                 )
                             }
                         }
-                        MochiText(
-                            stringResource(R.string.settings_sulog),
-                            style = text.largeTitle,
-                            color = colors.onBackground,
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = stringResource(R.string.settings_sulog),
+                                fontSize = 34.sp,
+                                lineHeight = 40.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.5).sp,
+                                color = colors.onBackground,
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_sulog_summary),
+                                fontSize = 15.sp,
+                                lineHeight = 20.sp,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
 
@@ -188,7 +211,12 @@ fun SulogScreenMochi(
                 }
 
                 item(key = "search") {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // One control block: search, filter header + chips
+                    // 12dp below it; 24dp before the next group.
+                    Column(
+                        modifier = Modifier.padding(bottom = QingLayout.sectionGap),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -203,78 +231,90 @@ fun SulogScreenMochi(
                                 modifier = Modifier.weight(1f),
                             )
                             if (localSearchText.isNotEmpty()) {
-                                IconButton(
+                                MochiIconButton(
                                     onClick = {
                                         localSearchText = ""
                                         actions.onSearchTextChange("")
                                     },
+                                    style = MochiButtonStyle.Tonal,
                                 ) {
                                     Icon(
                                         Icons.Filled.Close,
-                                        contentDescription = stringResource(android.R.string.cancel),
-                                        tint = colors.onSurfaceVariant,
+                                        contentDescription = stringResource(
+                                            android.R.string.cancel
+                                        ),
+                                        tint = colors.onSurface,
                                     )
                                 }
                             }
                         }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            SulogEventFilter.entries.forEach { filter ->
-                                MochiFilterChip(
-                                    label = sulogFilterLabel(filter),
-                                    selected = filter in state.selectedFilters,
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onToggleFilter(filter)
-                                    },
-                                )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MochiSectionHeader(
+                                stringResource(R.string.sulog_filter_title)
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                SulogEventFilter.entries.forEach { filter ->
+                                    MochiFilterChip(
+                                        label = sulogFilterLabel(filter),
+                                        selected = filter in state.selectedFilters,
+                                        onClick = {
+                                            haptic.performHapticFeedback(
+                                                HapticFeedbackType.VirtualKey
+                                            )
+                                            actions.onToggleFilter(filter)
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
                 item(key = "files") {
-                    MochiSection {
-                        MochiRow(
-                            title = stringResource(R.string.sulog_log_files),
-                            subtitle = fileSelector.items.getOrNull(fileSelector.selectedIndex),
-                            trailing = {
-                                Icon(
-                                    imageVector = Icons.Filled.ExpandMore,
-                                    contentDescription = stringResource(R.string.expand),
-                                    tint = colors.onSurfaceVariant,
-                                    modifier = Modifier.graphicsLayer {
-                                        rotationZ = if (fileExpanded) 180f else 0f
-                                    },
-                                )
-                            },
-                            onClick = if (fileSelector.items.isNotEmpty()) {
-                                { fileExpanded = !fileExpanded }
-                            } else {
-                                null
-                            },
-                        )
-                        if (fileExpanded) {
-                            fileSelector.items.forEachIndexed { index, name ->
-                                MochiDivider()
-                                MochiRow(
-                                    title = name,
-                                    trailing = if (index == fileSelector.selectedIndex) {
-                                        { Icon(Icons.Filled.Check, null, tint = colors.primary) }
-                                    } else {
-                                        null
-                                    },
-                                    onClick = {
-                                        state.files.getOrNull(index)?.let { file ->
-                                            actions.onSelectFile(file.path)
-                                        }
-                                        fileExpanded = false
-                                    },
-                                )
+                    Column(Modifier.padding(bottom = QingLayout.sectionGap)) {
+                        MochiSection {
+                            MochiRow(
+                                title = stringResource(R.string.sulog_log_files),
+                                subtitle = fileSelector.items.getOrNull(fileSelector.selectedIndex),
+                                trailing = {
+                                    Icon(
+                                        imageVector = Icons.Filled.ExpandMore,
+                                        contentDescription = stringResource(R.string.expand),
+                                        tint = colors.onSurfaceVariant,
+                                        modifier = Modifier.graphicsLayer {
+                                            rotationZ = if (fileExpanded) 180f else 0f
+                                        },
+                                    )
+                                },
+                                onClick = if (fileSelector.items.isNotEmpty()) {
+                                    { fileExpanded = !fileExpanded }
+                                } else {
+                                    null
+                                },
+                            )
+                            if (fileExpanded) {
+                                fileSelector.items.forEachIndexed { index, name ->
+                                    MochiDivider()
+                                    MochiRow(
+                                        title = name,
+                                        trailing = if (index == fileSelector.selectedIndex) {
+                                            { Icon(Icons.Filled.Check, null, tint = colors.primary) }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            state.files.getOrNull(index)?.let { file ->
+                                                actions.onSelectFile(file.path)
+                                            }
+                                            fileExpanded = false
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -282,7 +322,10 @@ fun SulogScreenMochi(
 
                 when {
                     state.errorMessage != null -> item(key = "error") {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            modifier = Modifier.padding(bottom = QingLayout.sectionGap),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             MochiNoticeCard(
                                 message = stringResource(R.string.sulog_failed_to_load),
                             )
@@ -290,7 +333,9 @@ fun SulogScreenMochi(
                                 state.errorMessage,
                                 style = text.footnote,
                                 color = colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 16.dp),
+                                modifier = Modifier.padding(
+                                    horizontal = QingLayout.headerInset
+                                ),
                             )
                         }
                     }
@@ -305,14 +350,31 @@ fun SulogScreenMochi(
                     }
 
                     else -> {
+                        // Rows grouped inside glass cards, chunked so
+                        // a long log stays lazy; inset dividers between
+                        // rows, 12dp between cards.
                         itemsIndexed(
-                            state.visibleEntries,
-                            key = { index, entry -> "$index-${entry.key}" },
-                        ) { _, entry ->
-                            SulogEntryCardMochi(
-                                entry = entry,
-                                onClick = { selectedEntry = entry },
-                            )
+                            state.visibleEntries.chunked(8),
+                            key = { index, chunk ->
+                                "entries-$index-${chunk.first().key}"
+                            },
+                        ) { _, chunk ->
+                            Column {
+                                MochiGlassCard(modifier = Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(vertical = 8.dp)) {
+                                        chunk.forEachIndexed { index, entry ->
+                                            if (index > 0) {
+                                                MochiDivider()
+                                            }
+                                            SulogEntryRowMochi(
+                                                entry = entry,
+                                                onClick = { selectedEntry = entry },
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(12.dp))
+                            }
                         }
                     }
                 }
@@ -328,19 +390,32 @@ private fun SulogStatusSectionMochi(
 ) {
     when (state.sulogStatus) {
         "unsupported" -> {
-            MochiNoticeCard(message = stringResource(R.string.sulog_unsupported_title))
+            Column(Modifier.padding(bottom = QingLayout.sectionGap)) {
+                MochiNoticeCard(message = stringResource(R.string.sulog_unsupported_title))
+            }
         }
 
         "managed" -> {
-            MochiNoticeCard(message = stringResource(R.string.feature_status_managed_summary))
+            Column(Modifier.padding(bottom = QingLayout.sectionGap)) {
+                MochiNoticeCard(
+                    message = stringResource(R.string.feature_status_managed_summary)
+                )
+            }
         }
 
         "forced" -> {
-            MochiNoticeCard(message = stringResource(R.string.feature_status_forced_summary))
+            Column(Modifier.padding(bottom = QingLayout.sectionGap)) {
+                MochiNoticeCard(
+                    message = stringResource(R.string.feature_status_forced_summary)
+                )
+            }
         }
 
         "supported" if !state.isSulogEnabled -> {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.padding(bottom = QingLayout.sectionGap),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 MochiNoticeCard(message = stringResource(R.string.sulog_disabled_title))
                 MochiPrimaryButton(
                     label = stringResource(R.string.sulog_enable_action),
@@ -353,86 +428,112 @@ private fun SulogStatusSectionMochi(
     }
 }
 
+/**
+ * One log row inside a grouped glass card: title with the status pill
+ * aligned top-right, description and timestamp left-aligned under it,
+ * summary tags as pills on their own line.
+ */
 @Composable
-private fun SulogEntryCardMochi(
+private fun SulogEntryRowMochi(
     entry: SulogEntry,
     onClick: () -> Unit,
 ) {
     val colors = MochiTheme.colorScheme
     val text = MochiTheme.textStyles
-    MochiSurface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = colors.surfaceContainer.copy(alpha = 0.85f),
-        contentColor = colors.onSurface,
-        onClick = onClick,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = QingLayout.rowInset, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
+            Text(
+                text = sulogEntryTitle(entry),
+                fontSize = 17.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                MochiText(
-                    sulogEntryTitle(entry),
-                    style = text.body,
-                    color = colors.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                sulogEntryDescription(entry)?.let {
-                    MochiText(
-                        it,
-                        style = text.footnote,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                entry.timestampText?.let {
-                    MochiText(
-                        it,
-                        style = text.footnote,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-                val tags = sulogEntrySummaryTags(entry)
-                if (tags.isNotEmpty()) {
-                    Spacer(Modifier.height(2.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val tagColors = listOf(
-                            colors.primaryContainer to colors.onPrimaryContainer,
-                            colors.secondaryContainer to colors.onSecondaryContainer,
-                            colors.surfaceContainer to colors.onSurfaceVariant,
+            )
+            sulogEntryStatus(entry)?.let { status ->
+                MochiSurface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = colors.secondaryContainer.copy(alpha = 0.9f),
+                    contentColor = colors.onSecondaryContainer,
+                ) {
+                    Box(
+                        Modifier
+                            .height(24.dp)
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        MochiText(
+                            status,
+                            style = text.footnote,
+                            color = colors.onSecondaryContainer,
+                            maxLines = 1,
                         )
-                        tags.forEachIndexed { index, tag ->
-                            val (bg, fg) = tagColors.getOrElse(index) { tagColors.last() }
-                            MochiSurface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = bg.copy(alpha = 0.85f),
-                                contentColor = fg,
-                            ) {
-                                MochiText(
-                                    tag,
-                                    style = text.footnote,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
                     }
                 }
             }
-            sulogEntryStatus(entry)?.let {
-                MochiText(
-                    it,
-                    style = text.subhead,
-                    color = colors.onSurfaceVariant,
+        }
+        sulogEntryDescription(entry)?.let {
+            Text(
+                text = it,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                color = colors.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        entry.timestampText?.let {
+            Text(
+                text = it,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        val tags = sulogEntrySummaryTags(entry)
+        if (tags.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val tagColors = listOf(
+                    colors.primaryContainer to colors.onPrimaryContainer,
+                    colors.secondaryContainer to colors.onSecondaryContainer,
+                    colors.surfaceContainer to colors.onSurfaceVariant,
                 )
+                tags.forEachIndexed { index, tag ->
+                    val (bg, fg) = tagColors.getOrElse(index) { tagColors.last() }
+                    MochiSurface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = bg.copy(alpha = 0.9f),
+                        contentColor = fg,
+                    ) {
+                        Box(
+                            Modifier
+                                .height(24.dp)
+                                .padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            MochiText(
+                                tag,
+                                style = text.footnote,
+                                color = fg,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -446,11 +547,9 @@ private fun SulogDetailDialogMochi(
     val colors = MochiTheme.colorScheme
     val text = MochiTheme.textStyles
     Dialog(onDismissRequest = onDismiss) {
-        MochiSurface(
+        MochiGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
             color = colors.surfaceContainer.copy(alpha = 0.95f),
-            contentColor = colors.onSurface,
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
