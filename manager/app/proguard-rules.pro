@@ -39,3 +39,7 @@
 # not on the runtime classpath; the glass code paths QingSU uses do not
 # load them (run #58 still failed on com.kyant.backdrop.Backdrop).
 -dontwarn com.kyant.**
+
+# Refine references java.lang.foreign (Panama) classes that do not exist
+# on Android; those code paths are never taken on device (run #60).
+-dontwarn java.lang.foreign.**
