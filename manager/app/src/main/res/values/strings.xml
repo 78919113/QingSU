@@ -256,6 +256,15 @@
     <string name="settings_monet">Enable Monet</string>
     <string name="settings_key_color">Key color</string>
     <string name="settings_key_color_default">Default</string>
+    <string name="settings_ui_library">Component Library</string>
+    <string name="settings_ui_library_summary">Home and bottom bar style. Warm is the QingSU look.</string>
+    <string name="ui_style_warm">QingSU Warm</string>
+    <string name="ui_style_mochi">Mochi Liquid Glass</string>
+    <string name="ui_style_meow">MeowUI</string>
+    <string name="ui_style_komo">KomoUI</string>
+    <string name="ui_style_opuix">Opuix Warm Paper</string>
+    <string name="home_quick_actions">Quick actions</string>
+    <string name="home_install">Install / Update</string>
     <string name="settings_ui_mode">UI Style</string>
     <string name="settings_ui_mode_summary">Choose the interface style.</string>
     <string name="settings_page_scale">Page Scale</string>
