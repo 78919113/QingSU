@@ -43,3 +43,9 @@
 # Refine references java.lang.foreign (Panama) classes that do not exist
 # on Android; those code paths are never taken on device (run #60).
 -dontwarn java.lang.foreign.**
+
+# MMKV / MethodHandles$Lookup referenced by component libraries, absent
+# from the runtime classpath and never loaded by QingSU code paths
+# (run #62).
+-dontwarn com.tencent.mmkv.**
+-dontwarn java.lang.invoke.**
