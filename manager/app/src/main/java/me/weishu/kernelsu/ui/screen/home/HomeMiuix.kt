@@ -129,6 +129,11 @@ fun HomePagerMiuix(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        Text(
+                            text = stringResource(R.string.home_brand_subtitle),
+                            style = MiuixTheme.textStyles.body2,
+                            color = colorScheme.primary,
+                        )
                         if (state.checkUpdateEnabled) {
                             UpdateCard(state = state, actions = actions)
                         }
@@ -279,8 +284,8 @@ private fun StatusCard(
                         colors = CardDefaults.defaultColors(
                             color = when {
                                 isDynamicColor -> colorScheme.secondaryContainerVariant
-                                isInDarkTheme() -> Color(0xFF1A3825)
-                                else -> Color(0xFFDFFAE4)
+                                isInDarkTheme() -> Color(0xFF14313F)
+                                else -> Color(0xFFDFF3FB)
                             },
                             contentColor = if (isDynamicColor) colorScheme.onSecondaryContainerVariant else colorScheme.onSurfaceContainer,
                         ),
@@ -305,7 +310,7 @@ private fun StatusCard(
                                     tint = if (isDynamicColor) {
                                         colorScheme.primary.copy(alpha = 0.8f)
                                     } else {
-                                        Color(0xFF36D167)
+                                        Color(0xFF1B9BD8)
                                     },
                                     contentDescription = null
                                 )

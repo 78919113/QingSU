@@ -35,7 +35,13 @@ data class HomeUiState(
         get() = isManager &&
                 lkmMode == true &&
                 isLkmBundled &&
-                ksuVersion?.toLong() != currentManagerVersionCode &&
+                // Kernel and manager versions share the 30000 + git-commit-count
+                // scheme. Only prompt for a genuinely older bundled LKM; a
+                // fallback/unknown kernel version (e.g. 16, when the LKM was
+                // built without git history) must not prompt forever.
+                ksuVersion != null &&
+                ksuVersion >= 30000 &&
+                ksuVersion.toLong() < currentManagerVersionCode &&
                 !requiresNewKernel &&
                 !requiresNewManager
 
