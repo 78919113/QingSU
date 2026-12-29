@@ -13,7 +13,7 @@ import me.weishu.kernelsu.magica.BootCompletedReceiver
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoSort
 import me.weishu.kernelsu.ui.theme.PaletteStyle
-import me.weishu.kernelsu.ui.theme.qingSuBrandKeyColor
+import me.weishu.kernelsu.ui.theme.qingSuWarmKeyColor
 import me.weishu.kernelsu.ui.util.execKsud
 import me.weishu.kernelsu.ui.util.getFeaturePersistValue
 import me.weishu.kernelsu.ui.util.getFeatureStatus
@@ -64,9 +64,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         set(value) = prefs.edit { putBoolean("miuix_pure_black", value) }
 
     override var keyColor: Int
-        // Fresh installs default to the QingSU brand color. A stored 0 still
+        // Fresh installs default to the warm after-rain palette; the brand
+        // sky blue stays selectable in color settings. A stored 0 still
         // means "dynamic color" for users who explicitly picked it.
-        get() = prefs.getInt("key_color", qingSuBrandKeyColor)
+        get() = prefs.getInt("key_color", qingSuWarmKeyColor)
         set(value) = prefs.edit { putInt("key_color", value) }
 
     override var colorStyle: String
