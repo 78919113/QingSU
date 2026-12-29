@@ -241,6 +241,21 @@ dependencies {
     implementation(libs.miuix.blur)
     implementation(libs.miuix.glass)
 
+    // QingSU v4: switchable component-library styles (see UiStyle).
+    implementation(libs.mochi.compose)
+    implementation(libs.kotlinx.collections.immutable)
+    implementation(libs.meowui)
+    // MeowUI 0.1.5 wants material-kolor 5.0.0; 5.0.1 is the split
+    // release whose classes do not overlap material-color-utilities 6.1.0.
+    implementation(libs.material.kolor)
+    implementation(libs.komoui) {
+        // KomoUI pulls Coil/Ktor for its Avatar/network components, which
+        // QingSU does not use; keep the APK lean and avoid extra engines.
+        exclude(group = "io.coil-kt.coil3")
+        exclude(group = "io.ktor")
+        exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-datetime")
+    }
+
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
 
