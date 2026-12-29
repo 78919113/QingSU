@@ -11,6 +11,7 @@ import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.magica.BootCompletedReceiver
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoSort
 import me.weishu.kernelsu.ui.theme.PaletteStyle
 import me.weishu.kernelsu.ui.theme.qingSuWarmKeyColor
@@ -42,6 +43,10 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var uiMode: String
         get() = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
         set(value) = prefs.edit { putString("ui_mode", value) }
+
+    override var uiStyle: String
+        get() = prefs.getString("ui_style", UiStyle.DEFAULT_VALUE) ?: UiStyle.DEFAULT_VALUE
+        set(value) = prefs.edit { putString("ui_style", value) }
 
     override var checkUpdate: Boolean
         get() = prefs.getBoolean("check_update", true)
