@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.component.mochi
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,16 +22,22 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.toImmutableList
+import me.weishu.kernelsu.ui.theme.WarmMoodPalette
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import ui.feice.mochi.basic.MochiButton
 import ui.feice.mochi.basic.MochiButtonStyle
@@ -43,9 +50,8 @@ import ui.feice.mochi.basic.MochiSwitchDefaults
 import ui.feice.mochi.basic.MochiTextField
 import ui.feice.mochi.basic.Text as MochiText
 import ui.feice.mochi.list.MochiListRow
-import ui.feice.mochi.theme.ColorSchemeMode
+import ui.feice.mochi.theme.MochiColorScheme
 import ui.feice.mochi.theme.MochiTheme
-import ui.feice.mochi.theme.ThemeController
 
 /**
  * QingSU v5: shared Mochi (liquid glass) building blocks used by every
@@ -61,16 +67,159 @@ import ui.feice.mochi.theme.ThemeController
 /** Mahiru caramel-amber seed: keeps the warm after-rain brand accent. */
 val QingWarmSeed = Color(0xFFC58A3A)
 
+/**
+ * iOS-refined layout tokens (v6): one rhythm for every Mochi page.
+ * 20dp page margins, 24dp between groups, 28dp grouped-card radius.
+ * Glass is faked safely: translucent fill + hairline border + soft
+ * shadow. Never backdrop blur / layer capture (ColorOS GPU crash).
+ */
+object QingLayout {
+    val pagePadding = 20.dp
+    val sectionGap = 24.dp
+    val cardRadius = 28.dp
+    val tileRadius = 24.dp
+    val rowInset = 20.dp
+    val headerInset = 16.dp
+}
+
+/** Translucent glass card: fill + hairline border + soft shadow. */
+@Composable
+fun MochiGlassCard(
+    modifier: Modifier = Modifier,
+    radius: Dp = QingLayout.cardRadius,
+    color: Color? = null,
+    contentColor: Color? = null,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MochiTheme.colorScheme
+    val shape = RoundedCornerShape(radius)
+    MochiSurface(
+        modifier = modifier
+            .shadow(10.dp, shape, clip = false)
+            .border(0.75.dp, colors.outlineVariant.copy(alpha = 0.55f), shape),
+        shape = shape,
+        color = color ?: colors.surfaceContainer.copy(alpha = 0.78f),
+        contentColor = contentColor ?: colors.onSurface,
+        onClick = onClick,
+    ) {
+        Column(content = content)
+    }
+}
+
+/** Small caps-style section label above a group (iOS grouped header). */
+@Composable
+fun MochiSectionHeader(title: String, modifier: Modifier = Modifier) {
+    val colors = MochiTheme.colorScheme
+    Text(
+        text = title,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.6.sp,
+        color = colors.onSurfaceVariant,
+        modifier = modifier.padding(start = QingLayout.headerInset),
+    )
+}
+
+/**
+ * Explicit warm scheme for Mochi. Do NOT go back to
+ * ThemeController(keyColor = ...): Mochi 0.8.5 generates schemes via
+ * material-color-utilities 4.1.1 (com.materialkolor.scheme.DynamicScheme),
+ * but QingSU/miuix ship 6.1.0 where that class moved to dynamiccolor, so
+ * seed generation dies with NoClassDefFoundError on device (v5 crash).
+ * Handing MochiTheme a ready-made scheme never loads that code path.
+ */
+private fun qingWarmMochiScheme(dark: Boolean): MochiColorScheme = with(WarmMoodPalette) {
+    if (!dark) {
+        MochiColorScheme(
+            isDark = false,
+            primary = lightPrimary,
+            onPrimary = lightOnPrimary,
+            primaryContainer = lightPrimaryContainer,
+            onPrimaryContainer = lightOnPrimaryContainer,
+            inversePrimary = lightInversePrimary,
+            secondary = lightSecondary,
+            onSecondary = lightOnSecondary,
+            secondaryContainer = lightSecondaryContainer,
+            onSecondaryContainer = lightOnSecondaryContainer,
+            tertiary = lightTertiary,
+            onTertiary = lightOnTertiary,
+            tertiaryContainer = lightTertiaryContainer,
+            onTertiaryContainer = lightOnTertiaryContainer,
+            background = lightBackground,
+            onBackground = lightOnSurface,
+            surface = lightSurface,
+            onSurface = lightOnSurface,
+            surfaceVariant = lightSurfaceVariant,
+            onSurfaceVariant = lightOnSurfaceVariant,
+            surfaceTint = lightPrimary,
+            inverseSurface = lightInverseSurface,
+            inverseOnSurface = lightInverseOnSurface,
+            error = Color(0xFFBA1A1A),
+            onError = Color.White,
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            outline = lightOutline,
+            outlineVariant = lightOutlineVariant,
+            scrim = Color.Black,
+            shadow = Color.Black,
+            surfaceBright = lightSurfaceContainerLowest,
+            surfaceDim = lightSurfaceContainerHigh,
+            surfaceContainerLowest = lightSurfaceContainerLowest,
+            surfaceContainerLow = lightSurfaceContainerLow,
+            surfaceContainer = lightSurfaceContainer,
+            surfaceContainerHigh = lightSurfaceContainerHigh,
+            surfaceContainerHighest = lightSurfaceContainerHighest,
+        )
+    } else {
+        MochiColorScheme(
+            isDark = true,
+            primary = darkPrimary,
+            onPrimary = darkOnPrimary,
+            primaryContainer = darkPrimaryContainer,
+            onPrimaryContainer = darkOnPrimaryContainer,
+            inversePrimary = darkInversePrimary,
+            secondary = darkSecondary,
+            onSecondary = darkOnSecondary,
+            secondaryContainer = darkSecondaryContainer,
+            onSecondaryContainer = darkOnSecondaryContainer,
+            tertiary = darkTertiary,
+            onTertiary = darkOnTertiary,
+            tertiaryContainer = darkTertiaryContainer,
+            onTertiaryContainer = darkOnTertiaryContainer,
+            background = darkBackground,
+            onBackground = darkOnSurface,
+            surface = darkSurface,
+            onSurface = darkOnSurface,
+            surfaceVariant = darkSurfaceVariant,
+            onSurfaceVariant = darkOnSurfaceVariant,
+            surfaceTint = darkPrimary,
+            inverseSurface = darkInverseSurface,
+            inverseOnSurface = darkInverseOnSurface,
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+            errorContainer = Color(0xFF93000A),
+            onErrorContainer = Color(0xFFFFDAD6),
+            outline = darkOutline,
+            outlineVariant = darkOutlineVariant,
+            scrim = Color.Black,
+            shadow = Color.Black,
+            surfaceBright = darkSurfaceContainerHighest,
+            surfaceDim = darkSurfaceContainerLowest,
+            surfaceContainerLowest = darkSurfaceContainerLowest,
+            surfaceContainerLow = darkSurfaceContainerLow,
+            surfaceContainer = darkSurfaceContainer,
+            surfaceContainerHigh = darkSurfaceContainerHigh,
+            surfaceContainerHighest = darkSurfaceContainerHighest,
+        )
+    }
+}
+
 @Composable
 fun MochiQingTheme(content: @Composable () -> Unit) {
     val dark = isInDarkTheme()
-    val controller = remember(dark) {
-        ThemeController(
-            colorSchemeMode = if (dark) ColorSchemeMode.Dark else ColorSchemeMode.Light,
-            keyColor = QingWarmSeed,
-        )
-    }
-    MochiTheme(controller = controller) { content() }
+    val colors = remember(dark) { qingWarmMochiScheme(dark) }
+    MochiTheme(colors = colors) { content() }
 }
 
 /**
@@ -88,16 +237,15 @@ fun MochiPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MochiTheme.colorScheme
-    val text = MochiTheme.textStyles
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.background)
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = bottomPadding + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = QingLayout.pagePadding)
+            .padding(top = 16.dp, bottom = bottomPadding + 28.dp),
+        verticalArrangement = Arrangement.spacedBy(QingLayout.sectionGap),
     ) {
         if (onBack != null || actions != null) {
             Row(
@@ -120,10 +268,23 @@ fun MochiPage(
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MochiText(title, style = text.largeTitle, color = colors.onBackground)
+        // iOS large title: left aligned, bold, tight tracking, quiet sub.
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(
+                text = title,
+                fontSize = 34.sp,
+                lineHeight = 40.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.5).sp,
+                color = colors.onBackground,
+            )
             if (subtitle != null) {
-                MochiText(subtitle, style = text.subhead, color = colors.onSurfaceVariant)
+                Text(
+                    text = subtitle,
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    color = colors.onSurfaceVariant,
+                )
             }
         }
         content()
@@ -139,29 +300,19 @@ fun MochiSection(
 ) {
     val colors = MochiTheme.colorScheme
     val text = MochiTheme.textStyles
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         if (header != null) {
-            MochiText(
-                header,
-                style = text.footnote,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp),
-            )
+            MochiSectionHeader(header)
         }
-        MochiSurface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            color = colors.surfaceContainer.copy(alpha = 0.85f),
-            contentColor = colors.onSurface,
-        ) {
-            Column(Modifier.padding(vertical = 6.dp), content = content)
+        MochiGlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(vertical = 5.dp), content = content)
         }
         if (footer != null) {
             MochiText(
                 footer,
                 style = text.footnote,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = QingLayout.headerInset),
             )
         }
     }
@@ -174,9 +325,9 @@ fun MochiDivider() {
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp)
+            .padding(start = QingLayout.rowInset)
             .height(0.5.dp)
-            .background(colors.outlineVariant),
+            .background(colors.outlineVariant.copy(alpha = 0.7f)),
     )
 }
 
@@ -229,13 +380,9 @@ fun MochiIconRow(
                 color = colors.primaryContainer.copy(alpha = 0.85f),
                 contentColor = iconTint ?: colors.onPrimaryContainer,
             ) {
-                Icon(
-                    icon,
-                    null,
-                    modifier = Modifier
-                        .padding(7.dp)
-                        .size(20.dp),
-                )
+                Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, modifier = Modifier.size(19.dp))
+                }
             }
         },
         trailing = trailing,
@@ -325,7 +472,9 @@ fun MochiPrimaryButton(
     MochiButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(54.dp),
     ) {
         MochiText(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -342,7 +491,9 @@ fun MochiTonalButton(
         onClick = onClick,
         style = MochiButtonStyle.Tonal,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(54.dp),
     ) {
         MochiText(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -383,18 +534,25 @@ fun MochiNoticeCard(
 ) {
     val colors = MochiTheme.colorScheme
     val text = MochiTheme.textStyles
+    val noticeShape = RoundedCornerShape(QingLayout.tileRadius)
     MochiSurface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(0.75.dp, colors.outlineVariant.copy(alpha = 0.5f), noticeShape),
+        shape = noticeShape,
         color = if (isError) {
-            colors.errorContainer.copy(alpha = 0.8f)
+            colors.errorContainer.copy(alpha = 0.72f)
         } else {
-            colors.secondaryContainer.copy(alpha = 0.8f)
+            colors.secondaryContainer.copy(alpha = 0.72f)
         },
         contentColor = if (isError) colors.onErrorContainer else colors.onSecondaryContainer,
         onClick = onClick,
     ) {
-        MochiText(message, style = text.body, modifier = Modifier.padding(18.dp))
+        MochiText(
+            message,
+            style = text.body,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+        )
     }
 }
 
@@ -406,7 +564,7 @@ fun MochiEmptyState(message: String, loading: Boolean = false) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = 48.dp),
+            .padding(horizontal = 32.dp, vertical = 64.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
