@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -61,6 +62,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -129,6 +131,8 @@ import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 
+private const val UI_STYLE_GUARD_KEY = "ui_style_guard_pending"
+
 class MainActivity : ComponentActivity() {
 
     private val intentChannel = Channel<Intent>(capacity = Channel.BUFFERED)
@@ -151,6 +155,17 @@ class MainActivity : ComponentActivity() {
 
         if (savedInstanceState == null) intent?.let { intentChannel.trySend(it) }
 
+        // Crash-loop guard for component-library styles: if the previous
+        // launch died while a risky style was still proving itself, fall
+        // back to the warm style so the user can always get back in.
+        val stylePrefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        if (savedInstanceState == null && stylePrefs.getBoolean(UI_STYLE_GUARD_KEY, false)) {
+            stylePrefs.edit()
+                .putString("ui_style", UiStyle.Warm.value)
+                .remove(UI_STYLE_GUARD_KEY)
+                .commit()
+        }
+
         setContent {
             val viewModel = viewModel<MainActivityViewModel>()
             val moduleViewModel = viewModel<ModuleViewModel>()
@@ -158,6 +173,17 @@ class MainActivity : ComponentActivity() {
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
             val appSettings = uiState.appSettings
             val uiMode = uiState.uiMode
+
+            LaunchedEffect(uiState.uiStyle) {
+                val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+                if (uiState.uiStyle == UiStyle.Mochi || uiState.uiStyle == UiStyle.Meow) {
+                    prefs.edit().putBoolean(UI_STYLE_GUARD_KEY, true).commit()
+                    delay(3000)
+                    prefs.edit().remove(UI_STYLE_GUARD_KEY).apply()
+                } else {
+                    prefs.edit().remove(UI_STYLE_GUARD_KEY).apply()
+                }
+            }
             val darkMode = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && isSystemInDarkTheme())
 
             DisposableEffect(darkMode) {
