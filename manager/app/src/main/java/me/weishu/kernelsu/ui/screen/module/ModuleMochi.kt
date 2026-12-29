@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ButtonDefaults
@@ -79,9 +80,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -96,12 +100,14 @@ import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.mochi.MochiEmptyState
 import me.weishu.kernelsu.ui.component.mochi.MochiFilterChip
+import me.weishu.kernelsu.ui.component.mochi.MochiGlassCard
 import me.weishu.kernelsu.ui.component.mochi.MochiNoticeCard
 import me.weishu.kernelsu.ui.component.mochi.MochiPage
 import me.weishu.kernelsu.ui.component.mochi.MochiPrimaryButton
 import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
 import me.weishu.kernelsu.ui.component.mochi.MochiSearchField
 import me.weishu.kernelsu.ui.component.mochi.MochiTonalButton
+import me.weishu.kernelsu.ui.component.mochi.QingLayout
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.reboot
@@ -331,51 +337,53 @@ private fun ModulePagerMochiContent(
                         )
                     }
 
-                    MochiSearchField(
-                        value = uiState.searchStatus.searchText,
-                        placeholder = uiState.searchStatus.label.ifBlank {
-                            stringResource(android.R.string.search_go)
-                        },
-                        onValueChange = { text ->
-                            actions.onSearchStatusChange(
-                                uiState.searchStatus.copy(
-                                    searchText = text,
-                                    current = if (text.isEmpty()) {
-                                        SearchStatus.Status.COLLAPSED
-                                    } else {
-                                        SearchStatus.Status.EXPANDED
-                                    },
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MochiSearchField(
+                            value = uiState.searchStatus.searchText,
+                            placeholder = uiState.searchStatus.label.ifBlank {
+                                stringResource(android.R.string.search_go)
+                            },
+                            onValueChange = { text ->
+                                actions.onSearchStatusChange(
+                                    uiState.searchStatus.copy(
+                                        searchText = text,
+                                        current = if (text.isEmpty()) {
+                                            SearchStatus.Status.COLLAPSED
+                                        } else {
+                                            SearchStatus.Status.EXPANDED
+                                        },
+                                    )
                                 )
-                            )
-                        },
-                    )
+                            },
+                        )
 
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        MochiFilterChip(
-                            label = stringResource(R.string.module_sort_action_first),
-                            selected = uiState.sortActionFirst,
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                actions.onToggleSortActionFirst()
-                            },
-                        )
-                        MochiFilterChip(
-                            label = stringResource(R.string.module_sort_enabled_first),
-                            selected = uiState.sortEnabledFirst,
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                actions.onToggleSortEnabledFirst()
-                            },
-                        )
-                        if (searching) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             MochiFilterChip(
-                                label = stringResource(android.R.string.cancel),
-                                selected = false,
-                                onClick = ::clearSearch,
+                                label = stringResource(R.string.module_sort_action_first),
+                                selected = uiState.sortActionFirst,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    actions.onToggleSortActionFirst()
+                                },
                             )
+                            MochiFilterChip(
+                                label = stringResource(R.string.module_sort_enabled_first),
+                                selected = uiState.sortEnabledFirst,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    actions.onToggleSortEnabledFirst()
+                                },
+                            )
+                            if (searching) {
+                                MochiFilterChip(
+                                    label = stringResource(android.R.string.cancel),
+                                    selected = false,
+                                    onClick = ::clearSearch,
+                                )
+                            }
                         }
                     }
 
@@ -390,7 +398,9 @@ private fun ModulePagerMochiContent(
                                 }
                                 selectZipLauncher.launch(intent)
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -423,42 +433,44 @@ private fun ModulePagerMochiContent(
                                 )
                         }
                     } else {
-                        displayModules.forEach { module ->
-                            key(module.id) {
-                                val moduleUpdateInfo =
-                                    uiState.updateInfo[module.id] ?: ModuleUpdateInfo.Empty
-                                ModuleCardMochi(
-                                    module = module,
-                                    updateUrl = moduleUpdateInfo.downloadUrl,
-                                    onUninstallClicked = {
-                                        if (module.remove) {
-                                            actions.onUndoUninstallModule(module)
-                                        } else {
-                                            actions.onRequestUninstallConfirmation(module)
-                                        }
-                                    },
-                                    onCheckChanged = {
-                                        actions.onToggleModule(module)
-                                    },
-                                    onUpdate = {
-                                        scope.launch {
-                                            loadingDialog.withLoading {
-                                                actions.onRequestUpdateConfirmation(
-                                                    module,
-                                                    moduleUpdateInfo,
-                                                )
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            displayModules.forEach { module ->
+                                key(module.id) {
+                                    val moduleUpdateInfo =
+                                        uiState.updateInfo[module.id] ?: ModuleUpdateInfo.Empty
+                                    ModuleCardMochi(
+                                        module = module,
+                                        updateUrl = moduleUpdateInfo.downloadUrl,
+                                        onUninstallClicked = {
+                                            if (module.remove) {
+                                                actions.onUndoUninstallModule(module)
+                                            } else {
+                                                actions.onRequestUninstallConfirmation(module)
                                             }
-                                        }
-                                    },
-                                    onAddShortcut = { type -> onModuleAddShortcut(module, type) },
-                                    onOpenWebUi = {
-                                        if (module.hasWebUi) {
-                                            actions.onOpenWebUi(module)
-                                        }
-                                    },
-                                    onExecuteAction = { actions.onExecuteModuleAction(module) },
-                                    closeSearch = ::clearSearch,
-                                )
+                                        },
+                                        onCheckChanged = {
+                                            actions.onToggleModule(module)
+                                        },
+                                        onUpdate = {
+                                            scope.launch {
+                                                loadingDialog.withLoading {
+                                                    actions.onRequestUpdateConfirmation(
+                                                        module,
+                                                        moduleUpdateInfo,
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        onAddShortcut = { type -> onModuleAddShortcut(module, type) },
+                                        onOpenWebUi = {
+                                            if (module.hasWebUi) {
+                                                actions.onOpenWebUi(module)
+                                            }
+                                        },
+                                        onExecuteAction = { actions.onExecuteModuleAction(module) },
+                                        closeSearch = ::clearSearch,
+                                    )
+                                }
                             }
                         }
                     }
@@ -470,7 +482,7 @@ private fun ModulePagerMochiContent(
             hostState = snackBarHost,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = QingLayout.pagePadding)
                 .padding(bottom = bottomInnerPadding + 16.dp),
         )
     }
@@ -522,11 +534,8 @@ private fun ModuleCardMochi(
         checkedTrack = if (dark) Color(0xFF30D158) else Color(0xFF34C759),
     )
 
-    MochiSurface(
+    MochiGlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = colors.surfaceContainer.copy(alpha = 0.85f),
-        contentColor = colors.onSurface,
         onClick = {
             if (canOpenWebUi) {
                 onOpenWebUi()
@@ -537,36 +546,62 @@ private fun ModuleCardMochi(
         },
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(QingLayout.rowInset),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                // Icon tile anchors the header row (iOS Settings look).
+                MochiSurface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = colors.primaryContainer.copy(alpha = 0.85f),
+                    contentColor = colors.onPrimaryContainer,
+                ) {
+                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Extension,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     // Material Text here only so a pending-removal module can
                     // keep its strikethrough name, exactly like Material.
                     Text(
                         text = module.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 17.sp,
+                        lineHeight = 22.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.onSurface,
                         textDecoration = textDecoration,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    MochiText(
-                        text = "${stringResource(R.string.module_version)}: ${module.version}",
-                        style = text.footnote,
-                        color = colors.onSurfaceVariant,
-                    )
-                    MochiText(
-                        text = "${stringResource(R.string.module_author)}: ${module.author}",
-                        style = text.footnote,
-                        color = colors.onSurfaceVariant,
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MochiTagMochi(
+                            label = module.version,
+                            containerColor = colors.secondaryContainer,
+                            contentColor = colors.onSecondaryContainer,
+                        )
+                        MochiText(
+                            text = module.author,
+                            style = text.footnote,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
                 }
                 MochiSwitch(
                     colors = switchColors,
@@ -636,7 +671,7 @@ private fun ModuleCardMochi(
                 Modifier
                     .fillMaxWidth()
                     .height(0.5.dp)
-                    .background(colors.outlineVariant),
+                    .background(colors.outlineVariant.copy(alpha = 0.7f)),
             )
 
             AnimatedVisibility(
@@ -644,7 +679,7 @@ private fun ModuleCardMochi(
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (module.hasActionScript) {
                         // Long-press adds a home-screen shortcut, as in Material.
                         CombinedClickableButton(
@@ -653,8 +688,10 @@ private fun ModuleCardMochi(
                                 closeSearch()
                             },
                             onLongClick = { onAddShortcut(ShortcutType.Action) },
-                            modifier = Modifier.weight(1f),
-                            shape = ButtonDefaults.filledTonalShape,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = colors.secondaryContainer,
                                 contentColor = colors.onSecondaryContainer
@@ -667,7 +704,7 @@ private fun ModuleCardMochi(
                                 contentDescription = null
                             )
                             Text(
-                                modifier = Modifier.padding(start = 7.dp),
+                                modifier = Modifier.padding(start = 8.dp),
                                 text = stringResource(R.string.action),
                             )
                         }
@@ -679,8 +716,10 @@ private fun ModuleCardMochi(
                                 closeSearch()
                             },
                             onLongClick = { onAddShortcut(ShortcutType.WebUI) },
-                            modifier = Modifier.weight(1f),
-                            shape = ButtonDefaults.filledTonalShape,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = colors.secondaryContainer,
                                 contentColor = colors.onSecondaryContainer
@@ -693,7 +732,7 @@ private fun ModuleCardMochi(
                                 contentDescription = null
                             )
                             Text(
-                                modifier = Modifier.padding(start = 7.dp),
+                                modifier = Modifier.padding(start = 8.dp),
                                 text = stringResource(R.string.open),
                             )
                         }
@@ -701,7 +740,7 @@ private fun ModuleCardMochi(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AnimatedVisibility(
                     visible = hasUpdate,
                     enter = fadeIn(),
@@ -711,11 +750,13 @@ private fun ModuleCardMochi(
                     MochiButton(
                         onClick = onUpdate,
                         enabled = !module.remove,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Icon(
                                 modifier = Modifier.size(20.dp),
@@ -729,11 +770,13 @@ private fun ModuleCardMochi(
                 MochiButton(
                     onClick = onUninstallClicked,
                     style = MochiButtonStyle.Tonal,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (!module.remove) {
                             Icon(
@@ -770,14 +813,14 @@ private fun MochiTagMochi(
 ) {
     val text = MochiTheme.textStyles
     MochiSurface(
-        shape = RoundedCornerShape(999.dp),
+        shape = RoundedCornerShape(10.dp),
         color = containerColor.copy(alpha = 0.85f),
         contentColor = contentColor,
     ) {
         MochiText(
             label,
             style = text.footnote,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         )
     }
 }
@@ -815,36 +858,36 @@ private fun ModuleShortcutSheetMochi(
     ) {
         WindowNavigationEventBridge()
         Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp)
+                .padding(horizontal = QingLayout.pagePadding, vertical = 24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             MochiText(
                 text = stringResource(R.string.module_shortcut_title),
                 style = text.titleLarge,
                 color = colors.onSurface,
+                modifier = Modifier.fillMaxWidth(),
             )
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .padding(vertical = 13.dp)
-                    .size(100.dp)
-                    .clip(RoundedCornerShape(25.dp))
+                    .size(96.dp)
+                    .clip(RoundedCornerShape(QingLayout.tileRadius))
             ) {
                 val preview = shortcutState.previewIcon
                 if (preview != null) {
                     Image(
                         bitmap = preview,
-                        modifier = Modifier.size(100.dp),
+                        modifier = Modifier.size(96.dp),
                         contentDescription = null,
                     )
                 } else {
                     Box(
                         modifier = Modifier
-                            .size(100.dp)
+                            .size(96.dp)
                             .background(colors.surfaceContainerHigh)
                     )
                     Image(
@@ -886,9 +929,7 @@ private fun ModuleShortcutSheetMochi(
             OutlinedTextField(
                 state = shortcutState.nameField,
                 label = { Text(stringResource(id = R.string.module_shortcut_name_label)) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 3.dp)
+                modifier = Modifier.fillMaxWidth()
             )
             if (shortcutState.hasExistingShortcut) {
                 MochiTonalButton(
@@ -901,7 +942,7 @@ private fun ModuleShortcutSheetMochi(
                 onClick = ::copyShortcutUrl,
             )
             Row(
-                horizontalArrangement = Arrangement.spacedBy(13.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(Modifier.weight(1f)) {
