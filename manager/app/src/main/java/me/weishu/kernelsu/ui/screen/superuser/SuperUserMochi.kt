@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +16,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +35,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -49,8 +53,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.AppInfo
 import me.weishu.kernelsu.ui.component.AppIconImage
@@ -58,10 +65,12 @@ import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
 import me.weishu.kernelsu.ui.component.mochi.MochiDivider
 import me.weishu.kernelsu.ui.component.mochi.MochiEmptyState
 import me.weishu.kernelsu.ui.component.mochi.MochiFilterChip
+import me.weishu.kernelsu.ui.component.mochi.MochiGlassCard
 import me.weishu.kernelsu.ui.component.mochi.MochiNoticeCard
 import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
-import me.weishu.kernelsu.ui.component.mochi.MochiRow
+import me.weishu.kernelsu.ui.component.mochi.MochiSectionHeader
 import me.weishu.kernelsu.ui.component.mochi.MochiSearchField
+import me.weishu.kernelsu.ui.component.mochi.QingLayout
 import me.weishu.kernelsu.ui.util.ownerNameForUid
 import me.weishu.kernelsu.ui.viewmodel.AppSortType
 import ui.feice.mochi.basic.MochiButtonStyle
@@ -79,6 +88,11 @@ import ui.feice.mochi.theme.MochiTheme
  * large-title [LazyColumn] instead of MochiPage because MochiPage is a
  * verticalScroll Column and nesting a lazy list inside it would crash;
  * the app list can hold hundreds of entries so it must stay lazy.
+ *
+ * iOS-refined skeleton (v6): large-title block, one search + filter
+ * control block, then app rows grouped inside glass cards (chunked so
+ * the list stays lazy) with inset dividers between rows. Spacing uses
+ * QingLayout tokens / the 8-12-14-16-20-24 ladder only.
  *
  * Only plain translucent surfaces are used; no backdrop / layer-capture
  * effects anywhere (ColorOS / Dimensity GPU crash lesson).
@@ -101,7 +115,6 @@ private fun SuperUserMochiContent(
     bottomInnerPadding: Dp,
 ) {
     val colors = MochiTheme.colorScheme
-    val text = MochiTheme.textStyles
     val haptic = LocalHapticFeedback.current
     val listState = rememberLazyListState()
     val refreshTick = remember { mutableIntStateOf(0) }
@@ -151,26 +164,28 @@ private fun SuperUserMochiContent(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = 12.dp,
-                bottom = 24.dp + bottomInnerPadding,
+                start = QingLayout.pagePadding,
+                end = QingLayout.pagePadding,
+                top = 16.dp,
+                bottom = QingLayout.sectionGap + bottomInnerPadding,
             ),
         ) {
             item(key = "header") {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                // iOS large-title block: actions on their own row, then
+                // the 34sp title (same hierarchy as MochiPage).
+                Column(
+                    modifier = Modifier.padding(bottom = QingLayout.sectionGap),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    MochiText(
-                        stringResource(R.string.superuser),
-                        style = text.largeTitle,
-                        color = colors.onBackground,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(
+                            8.dp,
+                            Alignment.End,
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         MochiIconButton(
                             onClick = actions.onOpenSulog,
                             style = MochiButtonStyle.Tonal,
@@ -192,113 +207,121 @@ private fun SuperUserMochiContent(
                             )
                         }
                     }
+                    Text(
+                        text = stringResource(R.string.superuser),
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                        color = colors.onBackground,
+                    )
                 }
             }
 
-            item(key = "search") {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            item(key = "controls") {
+                // One control block: search, then filter chips 12dp
+                // below it, then the sort group; 24dp before the list.
+                Column(
+                    modifier = Modifier.padding(bottom = QingLayout.sectionGap),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    MochiSearchField(
-                        value = localSearchText,
-                        placeholder = stringResource(R.string.search_apps),
-                        onValueChange = {
-                            localSearchText = it
-                            actions.onSearchTextChange(it)
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (searching) {
-                        MochiIconButton(
-                            onClick = {
-                                localSearchText = ""
-                                actions.onClearSearch()
-                            },
-                            style = MochiButtonStyle.Tonal,
-                        ) {
-                            Icon(
-                                Icons.Filled.Close,
-                                contentDescription = null,
-                                tint = colors.onSurface,
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (!searching) {
-                item(key = "filters") {
                     Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
+                        Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        MochiFilterChip(
-                            label = stringResource(R.string.show_system_apps),
-                            selected = uiState.showSystemApps,
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                actions.onToggleShowSystemApps()
+                        MochiSearchField(
+                            value = localSearchText,
+                            placeholder = stringResource(R.string.search_apps),
+                            onValueChange = {
+                                localSearchText = it
+                                actions.onSearchTextChange(it)
                             },
+                            modifier = Modifier.weight(1f),
                         )
-                        if (uiState.userIds.size > 1) {
-                            MochiFilterChip(
-                                label = stringResource(R.string.show_only_primary_user_apps),
-                                selected = uiState.showOnlyPrimaryUserApps,
+                        if (searching) {
+                            MochiIconButton(
                                 onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                    actions.onToggleShowOnlyPrimaryUserApps()
+                                    localSearchText = ""
+                                    actions.onClearSearch()
                                 },
-                            )
+                                style = MochiButtonStyle.Tonal,
+                            ) {
+                                Icon(
+                                    Icons.Filled.Close,
+                                    contentDescription = null,
+                                    tint = colors.onSurface,
+                                )
+                            }
                         }
                     }
-                }
 
-                item(key = "sort") {
-                    val sortEntries = listOf(
-                        AppSortType.NAME to R.string.sort_by_name,
-                        AppSortType.PACKAGE_NAME to R.string.sort_by_package_name,
-                        AppSortType.INSTALL_TIME to R.string.sort_by_install_time,
-                        AppSortType.UPDATE_TIME to R.string.sort_by_update_time,
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MochiText(
-                            stringResource(R.string.menu_sort),
-                            style = text.footnote,
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp),
-                        )
+                    if (!searching) {
                         Row(
                             Modifier
                                 .fillMaxWidth()
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            sortEntries.forEach { (type, resId) ->
+                            MochiFilterChip(
+                                label = stringResource(R.string.show_system_apps),
+                                selected = uiState.showSystemApps,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    actions.onToggleShowSystemApps()
+                                },
+                            )
+                            if (uiState.userIds.size > 1) {
                                 MochiFilterChip(
-                                    label = stringResource(resId),
-                                    selected = uiState.sortConfig.sortType == type,
+                                    label = stringResource(R.string.show_only_primary_user_apps),
+                                    selected = uiState.showOnlyPrimaryUserApps,
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                        actions.onToggleShowOnlyPrimaryUserApps()
+                                    },
+                                )
+                            }
+                        }
+
+                        val sortEntries = listOf(
+                            AppSortType.NAME to R.string.sort_by_name,
+                            AppSortType.PACKAGE_NAME to R.string.sort_by_package_name,
+                            AppSortType.INSTALL_TIME to R.string.sort_by_install_time,
+                            AppSortType.UPDATE_TIME to R.string.sort_by_update_time,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MochiSectionHeader(stringResource(R.string.menu_sort))
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                sortEntries.forEach { (type, resId) ->
+                                    MochiFilterChip(
+                                        label = stringResource(resId),
+                                        selected = uiState.sortConfig.sortType == type,
+                                        onClick = {
+                                            haptic.performHapticFeedback(
+                                                HapticFeedbackType.VirtualKey
+                                            )
+                                            actions.onUpdateSortConfig(
+                                                uiState.sortConfig.withType(type)
+                                            )
+                                        },
+                                    )
+                                }
+                                MochiFilterChip(
+                                    label = stringResource(R.string.sort_reverse),
+                                    selected = uiState.sortConfig.reversed,
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                                         actions.onUpdateSortConfig(
-                                            uiState.sortConfig.withType(type)
+                                            uiState.sortConfig.toggleReversed()
                                         )
                                     },
                                 )
                             }
-                            MochiFilterChip(
-                                label = stringResource(R.string.sort_reverse),
-                                selected = uiState.sortConfig.reversed,
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                    actions.onUpdateSortConfig(
-                                        uiState.sortConfig.toggleReversed()
-                                    )
-                                },
-                            )
                         }
                     }
                 }
@@ -306,11 +329,13 @@ private fun SuperUserMochiContent(
 
             uiState.error?.let { error ->
                 item(key = "error") {
-                    MochiNoticeCard(
-                        message = error.message ?: error.toString(),
-                        isError = true,
-                        onClick = onRefresh,
-                    )
+                    Column(Modifier.padding(bottom = QingLayout.sectionGap)) {
+                        MochiNoticeCard(
+                            message = error.message ?: error.toString(),
+                            isError = true,
+                            onClick = onRefresh,
+                        )
+                    }
                 }
             }
 
@@ -324,15 +349,15 @@ private fun SuperUserMochiContent(
                         )
                     }
                 }
-                items(uiState.searchResults, key = { "search-${it.uid}" }) { group ->
-                    GroupCard(
-                        group = group,
-                        expanded = true,
-                        showExpandToggle = false,
-                        onToggleExpand = {},
-                        onOpenProfile = { actions.onOpenProfile(group) },
-                    )
-                }
+                groupedAppItems(
+                    groups = uiState.searchResults,
+                    keyPrefix = "search",
+                    bottomGap = 0.dp,
+                    isExpanded = { true },
+                    showExpandToggle = { false },
+                    onToggleExpand = {},
+                    onOpenProfile = actions.onOpenProfile,
+                )
             } else {
                 if (!uiState.hasLoaded && uiState.isRefreshing) {
                     item(key = "loading") {
@@ -345,32 +370,25 @@ private fun SuperUserMochiContent(
 
                 if (uiState.recentlyInstalledResults.isNotEmpty()) {
                     item(key = "recent-header") {
-                        MochiText(
-                            stringResource(R.string.recently_installed),
-                            style = text.footnote,
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, top = 6.dp),
-                        )
+                        Column(Modifier.padding(bottom = 12.dp)) {
+                            MochiSectionHeader(
+                                stringResource(R.string.recently_installed)
+                            )
+                        }
                     }
-                    items(
-                        uiState.recentlyInstalledResults,
-                        key = { "recent-${it.uid}" },
-                    ) { group ->
-                        GroupCard(
-                            group = group,
-                            expanded = true,
-                            showExpandToggle = false,
-                            onToggleExpand = {},
-                            onOpenProfile = { actions.onOpenProfile(group) },
-                        )
-                    }
+                    groupedAppItems(
+                        groups = uiState.recentlyInstalledResults,
+                        keyPrefix = "recent",
+                        bottomGap = QingLayout.sectionGap,
+                        isExpanded = { true },
+                        showExpandToggle = { false },
+                        onToggleExpand = {},
+                        onOpenProfile = actions.onOpenProfile,
+                    )
                     item(key = "all-header") {
-                        MochiText(
-                            stringResource(R.string.superuser),
-                            style = text.footnote,
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, top = 6.dp),
-                        )
+                        Column(Modifier.padding(bottom = 12.dp)) {
+                            MochiSectionHeader(stringResource(R.string.superuser))
+                        }
                     }
                 }
 
@@ -380,34 +398,74 @@ private fun SuperUserMochiContent(
                         MochiEmptyState(message = stringResource(R.string.no_apps_found))
                     }
                 }
-                items(uiState.groupedApps, key = { "app-${it.uid}" }) { group ->
-                    val expanded = expandedUids.contains(group.uid)
-                    GroupCard(
-                        group = group,
-                        expanded = expanded,
-                        showExpandToggle = group.apps.size > 1,
-                        onToggleExpand = {
-                            expandedUids = if (expanded) {
-                                expandedUids - group.uid
-                            } else {
-                                expandedUids + group.uid
-                            }
-                        },
-                        onOpenProfile = { actions.onOpenProfile(group) },
-                    )
-                }
+                groupedAppItems(
+                    groups = uiState.groupedApps,
+                    keyPrefix = "app",
+                    bottomGap = 0.dp,
+                    isExpanded = { group -> expandedUids.contains(group.uid) },
+                    showExpandToggle = { group -> group.apps.size > 1 },
+                    onToggleExpand = { group ->
+                        expandedUids = if (expandedUids.contains(group.uid)) {
+                            expandedUids - group.uid
+                        } else {
+                            expandedUids + group.uid
+                        }
+                    },
+                    onOpenProfile = actions.onOpenProfile,
+                )
             }
 
-            item(key = "bottom-spacer") {
-                Spacer(Modifier.size(4.dp))
-            }
         }
     }
 }
 
-/** One grouped-app card: primary row plus expandable member apps. */
+/**
+ * App rows grouped inside glass cards, iOS grouped-list style: rows in
+ * one card are separated by inset [MochiDivider]s, cards sit 12dp apart
+ * and the last card leaves [bottomGap] before the next section. Rows
+ * are chunked (8 per card) so a list of hundreds of apps stays lazy
+ * instead of composing one giant card.
+ */
+private fun LazyListScope.groupedAppItems(
+    groups: List<GroupedApps>,
+    keyPrefix: String,
+    bottomGap: Dp,
+    isExpanded: (GroupedApps) -> Boolean,
+    showExpandToggle: (GroupedApps) -> Boolean,
+    onToggleExpand: (GroupedApps) -> Unit,
+    onOpenProfile: (GroupedApps) -> Unit,
+) {
+    val chunks = groups.chunked(8)
+    items(chunks, key = { chunk -> "$keyPrefix-${chunk.first().uid}" }) { chunk ->
+        Column {
+            MochiGlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(vertical = 8.dp)) {
+                    chunk.forEachIndexed { index, group ->
+                        if (index > 0) {
+                            MochiDivider()
+                        }
+                        GroupRow(
+                            group = group,
+                            expanded = isExpanded(group),
+                            showExpandToggle = showExpandToggle(group),
+                            onToggleExpand = { onToggleExpand(group) },
+                            onOpenProfile = { onOpenProfile(group) },
+                        )
+                    }
+                }
+            }
+            Spacer(
+                Modifier.height(
+                    if (chunk === chunks.last()) bottomGap else 12.dp
+                )
+            )
+        }
+    }
+}
+
+/** One grouped-app row: icon / name / package / status pills / toggle. */
 @Composable
-private fun GroupCard(
+private fun GroupRow(
     group: GroupedApps,
     expanded: Boolean,
     showExpandToggle: Boolean,
@@ -438,74 +496,95 @@ private fun GroupCard(
         group.primary.displayIdentifier
     }
 
-    MochiSurface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = colors.surfaceContainer.copy(alpha = 0.85f),
-        contentColor = colors.onSurface,
-    ) {
-        Column(Modifier.padding(vertical = 6.dp)) {
-            MochiRow(
-                title = if (group.apps.size > 1) {
-                    ownerNameForUid(group.uid)
-                } else {
-                    group.primary.label
-                },
-                subtitle = summaryText,
-                leading = {
-                    AppIconImage(
-                        packageInfo = group.primary.packageInfo,
-                        label = group.primary.label,
-                        modifier = Modifier.size(44.dp),
-                    )
-                },
-                trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (tags.isNotEmpty()) {
-                            Column(
-                                horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                tags.forEach { tag -> StatusPill(tag) }
-                            }
-                        }
-                        if (showExpandToggle) {
-                            IconButton(onClick = onToggleExpand) {
-                                Icon(
-                                    if (expanded) {
-                                        Icons.Filled.ExpandLess
-                                    } else {
-                                        Icons.Filled.ExpandMore
-                                    },
-                                    contentDescription = null,
-                                    tint = colors.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                },
-                onClick = onOpenProfile,
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpenProfile)
+                .padding(horizontal = QingLayout.rowInset, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppIconImage(
+                packageInfo = group.primary.packageInfo,
+                label = group.primary.label,
+                modifier = Modifier.size(44.dp),
             )
-            AnimatedVisibility(
-                visible = expanded && group.apps.size > 1,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column {
-                    group.apps.forEach { app ->
-                        MochiDivider()
-                        SimpleAppRow(
-                            app = app,
-                            matched = group.matchedIdentifiers.contains(app.displayIdentifier),
-                            onClick = onOpenProfile,
-                        )
+                Text(
+                    text = if (group.apps.size > 1) {
+                        ownerNameForUid(group.uid)
+                    } else {
+                        group.primary.label
+                    },
+                    fontSize = 17.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = summaryText,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (tags.isNotEmpty() || showExpandToggle) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (tags.isNotEmpty()) {
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            tags.forEach { tag -> StatusPill(tag) }
+                        }
                     }
+                    if (showExpandToggle) {
+                        IconButton(onClick = onToggleExpand) {
+                            Icon(
+                                if (expanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        AnimatedVisibility(
+            visible = expanded && group.apps.size > 1,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Column {
+                group.apps.forEach { app ->
+                    MochiDivider()
+                    SimpleAppRow(
+                        app = app,
+                        matched = group.matchedIdentifiers.contains(app.displayIdentifier),
+                        onClick = onOpenProfile,
+                    )
                 }
             }
         }
     }
 }
 
+/** Member app inside an expanded group; matched rows stay highlighted. */
 @Composable
 private fun SimpleAppRow(
     app: AppInfo,
@@ -516,35 +595,57 @@ private fun SimpleAppRow(
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp)
+            .padding(horizontal = 12.dp)
             .background(
                 color = if (matched) {
                     colors.secondaryContainer.copy(alpha = 0.7f)
                 } else {
                     Color.Transparent
                 },
-                shape = RoundedCornerShape(20.dp),
-            ),
+                shape = RoundedCornerShape(12.dp),
+            )
+            .clickable(onClick = onClick),
     ) {
-        MochiRow(
-            title = app.label,
-            subtitle = app.displayIdentifier,
-            leading = {
-                AppIconImage(
-                    packageInfo = app.packageInfo,
-                    label = app.label,
-                    modifier = Modifier.size(36.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppIconImage(
+                packageInfo = app.packageInfo,
+                label = app.label,
+                modifier = Modifier.size(36.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = app.label,
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-            },
-            trailing = {
-                Icon(
-                    Icons.Filled.Remove,
-                    contentDescription = null,
-                    tint = colors.onSurfaceVariant,
+                Text(
+                    text = app.displayIdentifier,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-            },
-            onClick = onClick,
-        )
+            }
+            Icon(
+                Icons.Filled.Remove,
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -556,11 +657,18 @@ private fun StatusPill(tag: StatusMeta) {
         color = tag.bg.copy(alpha = 0.9f),
         contentColor = tag.fg,
     ) {
-        MochiText(
-            tag.label,
-            style = text.footnote,
-            color = tag.fg,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
+        Box(
+            Modifier
+                .height(24.dp)
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            MochiText(
+                tag.label,
+                style = text.footnote,
+                color = tag.fg,
+                maxLines = 1,
+            )
+        }
     }
 }
