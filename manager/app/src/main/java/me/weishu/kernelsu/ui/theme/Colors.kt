@@ -3,7 +3,11 @@ package me.weishu.kernelsu.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 
+/** QingSU brand seed color: clear-sky blue (小晴, sun after rain). */
+val qingSuBrandKeyColor: Int = Color(0xFF1B9BD8).toArgb()
+
 val keyColorOptions = listOf(
+    qingSuBrandKeyColor,
     Color(0xFFF44336).toArgb(),
     Color(0xFFE91E63).toArgb(),
     Color(0xFF9C27B0).toArgb(),
