@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
@@ -131,6 +132,22 @@ fun SettingPagerMaterial(
                             items = UiMode.entries.map { it.name },
                             selectedIndex = if (uiState.uiMode == UiMode.Material.value) 1 else 0,
                             onItemSelected = actions.onSetUiModeIndex
+                        )
+                    }
+                    add {
+                        SegmentedDropdownItem(
+                            icon = Icons.Filled.Palette,
+                            title = stringResource(id = R.string.settings_ui_library),
+                            summary = stringResource(id = R.string.settings_ui_library_summary),
+                            items = listOf(
+                                stringResource(id = R.string.ui_style_warm),
+                                stringResource(id = R.string.ui_style_mochi),
+                                stringResource(id = R.string.ui_style_meow),
+                                stringResource(id = R.string.ui_style_komo),
+                                stringResource(id = R.string.ui_style_opuix),
+                            ),
+                            selectedIndex = UiStyle.fromValue(uiState.uiStyle).ordinal,
+                            onItemSelected = actions.onSetUiStyleIndex
                         )
                     }
                     add {
