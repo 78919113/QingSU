@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -58,11 +61,16 @@ import io.github.lingqiqi5211.meowui.theme.MeowTheme
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalMainPagerState
+import me.weishu.kernelsu.ui.component.mochi.MochiDivider
+import me.weishu.kernelsu.ui.component.mochi.MochiGlassCard
+import me.weishu.kernelsu.ui.component.mochi.MochiNoticeCard
 import me.weishu.kernelsu.ui.component.mochi.MochiQingTheme
+import me.weishu.kernelsu.ui.component.mochi.MochiSection
+import me.weishu.kernelsu.ui.component.mochi.MochiSectionHeader
+import me.weishu.kernelsu.ui.component.mochi.QingLayout
 import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import ui.feice.mochi.basic.MochiButton
-import ui.feice.mochi.basic.MochiSurface
 import ui.feice.mochi.basic.Text as MochiText
 import ui.feice.mochi.theme.MochiTheme
 
@@ -159,7 +167,9 @@ private fun HomeBanner(modifier: Modifier = Modifier, corner: Dp = 28.dp) {
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(21f / 9f)
-            .clip(RoundedCornerShape(corner)),
+            .shadow(14.dp, RoundedCornerShape(corner), clip = false)
+            .clip(RoundedCornerShape(corner))
+            .border(0.75.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(corner)),
     ) {
         Image(
             painter = painterResource(R.drawable.home_banner),
@@ -172,7 +182,7 @@ private fun HomeBanner(modifier: Modifier = Modifier, corner: Dp = 28.dp) {
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f)),
+                        listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = 0.42f)),
                     ),
                 ),
         )
@@ -181,9 +191,10 @@ private fun HomeBanner(modifier: Modifier = Modifier, corner: Dp = 28.dp) {
             color = Color.White,
             fontWeight = FontWeight.SemiBold,
             fontSize = 17.sp,
+            letterSpacing = 1.2.sp,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
         )
     }
 }
@@ -202,98 +213,173 @@ private fun MochiHome(data: HomeData, dark: Boolean, bottomInnerPadding: Dp) {
                 .fillMaxSize()
                 .background(colors.background)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(top = 56.dp, bottom = bottomInnerPadding + 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .statusBarsPadding()
+                .padding(horizontal = QingLayout.pagePadding)
+                .padding(top = 20.dp, bottom = bottomInnerPadding + 28.dp),
+            verticalArrangement = Arrangement.spacedBy(QingLayout.sectionGap),
         ) {
-            MochiText("QingSU", style = text.largeTitle, color = colors.onBackground)
-            HomeBanner()
-            MochiSurface(
+            // iOS large title block: quiet eyebrow, bold name, brand sub.
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    text = "QingSU",
+                    fontSize = 36.sp,
+                    lineHeight = 42.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.6).sp,
+                    color = colors.onBackground,
+                )
+                Text(
+                    text = stringResource(R.string.home_brand_subtitle),
+                    fontSize = 15.sp,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+
+            HomeBanner(corner = 32.dp)
+
+            // Status hero: dot + big state, version quiet, install pill.
+            MochiGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(32.dp),
-                color = colors.primaryContainer.copy(alpha = 0.75f),
+                radius = 32.dp,
+                color = colors.primaryContainer.copy(alpha = 0.72f),
                 contentColor = colors.onPrimaryContainer,
             ) {
                 Column(
-                    Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    MochiText(data.statusTitle, style = text.titleLarge)
-                    MochiText(data.statusSub, style = text.subhead)
-                    Spacer(Modifier.height(4.dp))
-                    MochiButton(onClick = data.onInstall) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .size(10.dp)
+                                .clip(RoundedCornerShape(5.dp))
+                                .background(
+                                    if (data.working) Color(0xFF34C759) else colors.primary,
+                                ),
+                        )
+                        Text(
+                            text = data.statusTitle,
+                            fontSize = 27.sp,
+                            lineHeight = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.4).sp,
+                        )
+                    }
+                    Text(
+                        text = data.statusSub,
+                        fontSize = 15.sp,
+                        color = colors.onPrimaryContainer.copy(alpha = 0.72f),
+                        modifier = Modifier.padding(start = 20.dp),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    MochiButton(
+                        onClick = data.onInstall,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                    ) {
                         MochiText(stringResource(R.string.home_install))
                     }
                 }
             }
+
             data.warnings.forEach { (msg, click) ->
-                MochiSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = colors.errorContainer.copy(alpha = 0.8f),
-                    contentColor = colors.onErrorContainer,
-                    onClick = click,
-                ) {
-                    MochiText(msg, style = text.body, modifier = Modifier.padding(18.dp))
-                }
+                MochiNoticeCard(message = msg, onClick = click)
             }
-            MochiText(
-                stringResource(R.string.home_quick_actions),
-                style = text.headlineSmall,
-                color = colors.onBackground,
-            )
-            data.quick.chunked(2).forEach { row ->
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    row.forEach { (label, icon, click) ->
-                        MochiSurface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(28.dp),
-                            color = colors.surfaceContainerHigh.copy(alpha = 0.8f),
-                            contentColor = colors.onSurface,
-                            onClick = click,
-                        ) {
-                            Column(
-                                Modifier.padding(20.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+
+            // Quick actions: labelled group, roomy 2x2 glass tiles.
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MochiSectionHeader(stringResource(R.string.home_quick_actions))
+                data.quick.chunked(2).forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        row.forEach { (label, icon, click) ->
+                            MochiGlassCard(
+                                modifier = Modifier.weight(1f),
+                                radius = QingLayout.tileRadius,
+                                color = colors.surfaceContainerHigh.copy(alpha = 0.78f),
+                                onClick = click,
                             ) {
-                                Icon(icon, null, tint = colors.primary)
-                                MochiText(label, style = text.titleSmall)
+                                Column(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(108.dp)
+                                        .padding(18.dp),
+                                    verticalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .size(38.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(
+                                                    colors.primaryContainer.copy(alpha = 0.9f),
+                                                ),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                icon,
+                                                null,
+                                                tint = colors.onPrimaryContainer,
+                                                modifier = Modifier.size(21.dp),
+                                            )
+                                        }
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                            null,
+                                            tint = colors.onSurfaceVariant.copy(alpha = 0.6f),
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                    Text(
+                                        text = label,
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.onSurface,
+                                        maxLines = 1,
+                                    )
+                                }
                             }
                         }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            MochiSurface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                color = colors.surfaceContainer.copy(alpha = 0.85f),
-                contentColor = colors.onSurface,
-            ) {
-                Column(Modifier.padding(vertical = 8.dp)) {
-                    data.info.forEachIndexed { i, (k, v) ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            MochiText(k, style = text.subhead, color = colors.onSurfaceVariant)
-                            MochiText(v, style = text.body, maxLines = 1)
-                        }
-                        if (i < data.info.lastIndex) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 20.dp)
-                                    .height(0.5.dp)
-                                    .background(colors.outlineVariant),
-                            )
-                        }
+
+            // System info: iOS grouped list, label quiet / value aligned.
+            MochiSection(header = stringResource(R.string.home_system_info)) {
+                data.info.forEachIndexed { i, (k, v) ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = QingLayout.rowInset, vertical = 13.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MochiText(
+                            k,
+                            style = text.subhead,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.weight(0.42f),
+                        )
+                        MochiText(
+                            v,
+                            style = text.body,
+                            color = colors.onSurface,
+                            maxLines = 1,
+                            modifier = Modifier.weight(0.58f),
+                        )
                     }
+                    if (i < data.info.lastIndex) MochiDivider()
                 }
             }
         }
@@ -304,8 +390,11 @@ private fun MochiHome(data: HomeData, dark: Boolean, bottomInnerPadding: Dp) {
 
 @Composable
 private fun MeowHome(data: HomeData, dark: Boolean, bottomInnerPadding: Dp) {
+    // Miuix branch on purpose: MaterialExpressive generates its scheme via
+    // material-kolor 5.x, whose scheme.DynamicScheme/CorePalette classes do
+    // not exist in the shipped material-color-utilities 6.1.0 (v5 crash).
     MeowTheme(
-        style = MeowUiStyle.MaterialExpressive,
+        style = MeowUiStyle.Miuix,
         darkTheme = dark,
         dynamicColor = false,
         seedColor = WarmSeed,
