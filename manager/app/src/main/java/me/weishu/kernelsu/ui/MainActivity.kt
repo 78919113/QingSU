@@ -300,7 +300,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    when (uiMode) {
+                    // Mochi style avoids the Miuix layer-capture backdrop path
+                    // entirely (ColorOS/Dimensity GPU crash class); its glass
+                    // is plain translucent surfaces.
+                    when (if (uiState.uiStyle == UiStyle.Mochi) UiMode.Material else uiMode) {
                         UiMode.Material -> androidx.compose.material3.Scaffold(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ) {
@@ -350,7 +353,8 @@ fun MainScreen(
     val navController = LocalNavigator.current
     val enableBlur = LocalEnableBlur.current
     val enableFloatingBottomBar = LocalEnableFloatingBottomBar.current
-    val useNavigationRail = useNavigationRail(enableFloatingBottomBar)
+    val uiStyle = LocalUiStyle.current
+    val useNavigationRail = uiStyle != UiStyle.Mochi && useNavigationRail(enableFloatingBottomBar)
     val uiMode = LocalUiMode.current
     val isFullFeatured = Natives.isFullFeatured()
     val glassRailState = if (useNavigationRail && uiMode == UiMode.Miuix && isFullFeatured) {
@@ -433,7 +437,7 @@ fun MainScreen(
         UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
         UiMode.Miuix -> MiuixTheme.colorScheme.surface
     }
-    val blurBackdrop = rememberBlurBackdrop(uiMode == UiMode.Miuix && enableBlur && !useNavigationRail && !enableFloatingBottomBar)
+    val blurBackdrop = rememberBlurBackdrop(uiStyle != UiStyle.Mochi && uiMode == UiMode.Miuix && enableBlur && !useNavigationRail && !enableFloatingBottomBar)
 
     val backdrop = rememberLayerBackdrop(backgroundColor = surfaceColor)
 
@@ -468,7 +472,7 @@ fun MainScreen(
                             mode = pagerMode,
                             enabled = isFullFeatured,
                         )
-                        .then(if (enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier),
+                        .then(if (uiStyle != UiStyle.Mochi && enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier),
                     state = mainPagerState.pagerState,
                     beyondViewportPageCount = if (contentReady) 3 else 0,
                     overscrollEffect = null,
