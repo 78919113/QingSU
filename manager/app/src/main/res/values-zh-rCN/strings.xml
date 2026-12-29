@@ -241,6 +241,7 @@
     <string name="ui_style_opuix">Opuix 暖纸</string>
     <string name="search_apps">搜索应用</string>
     <string name="no_apps_found">没有找到应用</string>
+    <string name="home_system_info">系统信息</string>
     <string name="home_quick_actions">快捷入口</string>
     <string name="home_install">安装 / 更新</string>
     <string name="settings_ui_mode">界面风格</string>
