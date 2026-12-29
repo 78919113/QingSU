@@ -63,3 +63,14 @@
 -dontwarn java.lang.foreign.SegmentAllocator
 -dontwarn java.lang.foreign.SymbolLookup
 -dontwarn java.lang.foreign.ValueLayout
+
+# Exact missing classes from run #66.
+-dontwarn com.materialkolor.palettes.CorePalette
+-dontwarn com.materialkolor.palettes.CorePalette$Companion
+-dontwarn com.materialkolor.scheme.DynamicScheme
+-dontwarn com.materialkolor.scheme.DynamicScheme$Platform
+-dontwarn com.materialkolor.scheme.DynamicScheme$Platform$Companion
+-dontwarn com.materialkolor.scheme.Variant
+-dontwarn top.yukonga.miuix.kmp.blur.RuntimeShaderKt
+-dontwarn com.materialkolor.**
+-dontwarn top.yukonga.miuix.kmp.blur.**
