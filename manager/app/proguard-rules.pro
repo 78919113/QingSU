@@ -20,9 +20,8 @@
 -dontwarn androidx.compose.runtime.internal.FunctionKeyMeta
 -dontwarn androidx.compose.runtime.internal.StabilityInferred
 
-# material-kolor / Mochi reference the kyant m3color classes, which are
-# not on the runtime classpath in the split material-kolor release;
-# the color code paths QingSU uses do not load them.
+# kyant m3color classes are not on the runtime classpath; no code path
+# QingSU uses loads them.
 -dontwarn com.example.kyant.m3color.**
 
 # KomoUI's Avatar/calendar components reference Coil, Ktor and
@@ -35,9 +34,8 @@
 # JetBrains nullability annotations are compile-time only.
 -dontwarn org.jetbrains.annotations.**
 
-# kyant backdrop/shapes classes referenced by Mochi's glass components are
-# not on the runtime classpath; the glass code paths QingSU uses do not
-# load them (run #58 still failed on com.kyant.backdrop.Backdrop).
+# kyant backdrop/capsule are now explicit dependencies (v5 crash fix);
+# this stays as a safety net for shapes' references into backdrop.
 -dontwarn com.kyant.**
 
 # Refine references java.lang.foreign (Panama) classes that do not exist
@@ -64,7 +62,11 @@
 -dontwarn java.lang.foreign.SymbolLookup
 -dontwarn java.lang.foreign.ValueLayout
 
-# Exact missing classes from run #66.
+# Exact missing classes from run #66. These are the material-color-
+# utilities 5.x classes Mochi/Meow seed-color generation was compiled
+# against; QingSU ships 6.1.0 (via miuix) where they moved/were removed.
+# QingSU never calls seed generation anymore (explicit Mochi scheme,
+# Meow Miuix branch), so they are referenced but never loaded.
 -dontwarn com.materialkolor.palettes.CorePalette
 -dontwarn com.materialkolor.palettes.CorePalette$Companion
 -dontwarn com.materialkolor.scheme.DynamicScheme

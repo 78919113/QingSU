@@ -243,11 +243,19 @@ dependencies {
 
     // QingSU v4: switchable component-library styles (see UiStyle).
     implementation(libs.mochi.compose)
+    // Mochi's glass engine, declared explicitly (its POM only carries
+    // these as runtime deps, which R8 reported as missing classes).
+    implementation(libs.kyant.backdrop)
+    implementation(libs.kyant.capsule)
     implementation(libs.kotlinx.collections.immutable)
-    implementation(libs.meowui)
-    // MeowUI 0.1.5 wants material-kolor 5.0.0; 5.0.1 is the split
-    // release whose classes do not overlap material-color-utilities 6.1.0.
-    implementation(libs.material.kolor)
+    implementation(libs.meowui) {
+        // Transitive material-kolor 5.x must not ship: see below.
+        exclude(group = "com.materialkolor", module = "material-kolor")
+    }
+    // No material-kolor: MeowUI's MaterialExpressive branch needs the 5.x
+    // material-color-utilities API, but miuix/QingSU ship 6.1.0 where
+    // scheme.DynamicScheme/CorePalette are gone. QingSU uses MeowUI's
+    // Miuix branch and an explicit Mochi scheme instead (v5 crash fix).
     implementation(libs.komoui) {
         // KomoUI pulls Coil/Ktor for its Avatar/network components, which
         // QingSU does not use; keep the APK lean and avoid extra engines.
