@@ -242,6 +242,8 @@ fun HomePagerMochi(
             }
 
             // 了解更多组：支持作者、了解 KernelSU，点一下打开链接。
+            // learnUrl 提前取出来：stringResource 是 @Composable，不能在 onClick 里调用。
+            val learnUrl = stringResource(R.string.home_learn_kernelsu_url)
             MochiListSection(header = stringResource(R.string.home_more)) {
                 MochiListRow(
                     title = stringResource(R.string.home_support_title),
@@ -267,7 +269,7 @@ fun HomePagerMochi(
                             MochiLucideIcon(name = "book-open", size = 19.dp, contentDescription = null)
                         }
                     },
-                    onClick = { actions.onOpenUrl(stringResource(R.string.home_learn_kernelsu_url)) },
+                    onClick = { actions.onOpenUrl(learnUrl) },
                 )
             }
 
