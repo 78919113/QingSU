@@ -242,6 +242,8 @@ dependencies {
     implementation(libs.mochi.compose)
     implementation(libs.mochi.icons)
     implementation(libs.mochi.ios)
+    // 见 libs.versions.toml 注释：补 mochi 主题依赖的 material-color-utilities。
+    implementation(libs.materialkolor.utilities)
 
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
