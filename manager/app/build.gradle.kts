@@ -237,6 +237,12 @@ dependencies {
     implementation(libs.miuix.blur)
     implementation(libs.miuix.glass)
 
+    // iOS 风格首页：mochi-compose（iOS 动效 + G2 连续圆角 + 液态玻璃），
+    // 用 MochiIosTheme + MochiListSection 做 iOS 设置式的分组列表。
+    implementation(libs.mochi.compose)
+    implementation(libs.mochi.icons)
+    implementation(libs.mochi.ios)
+
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
 
