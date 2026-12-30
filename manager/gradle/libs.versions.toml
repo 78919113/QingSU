@@ -22,7 +22,6 @@ libsu = "6.0.0"
 apksign = "1.5"
 miuix = "0.9.5-rc07"
 mochi = "0.7.0"
-materialkolor = "4.1.1"
 okhttp = "5.5.1"
 hiddenapibypass = "6.2"
 appiconloader = "1.5.0"
@@ -98,7 +97,8 @@ mochi-ios = { module = "io.github.feice11:mochi-ios", version.ref = "mochi" }
 
 # mochi 主题内部引用了 material-color-utilities（DynamicScheme），
 # 但 mochi 0.7.0 发布时没把这个依赖带出来，R8 打包会报缺失类，
-# 所以这里显式补上 mochi 当时用的同一个版本 4.1.1。
+# 所以这里显式补上。版本用项目里已有的 materialkolor 6.1.0，
+# 不要在这里再定义一次 materialkolor，否则 TOML 会报重复 key。
 materialkolor-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialkolor" }
 
 okhttp = { module = "com.squareup.okhttp3:okhttp" }
