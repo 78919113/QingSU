@@ -605,6 +605,11 @@ private fun ModuleShortcutSheet(
                     )
                 }
             }
+            Text(
+                text = stringResource(R.string.sunny_module_tip),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+                )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
