@@ -20,3 +20,5 @@ val keyColorOptions = listOf(
     Color(0xFF607D8F).toArgb(),
     Color(0xFFFF9CA8).toArgb(),
 )
+
+val sunnyGold = Color(0xFFFFC107).toArgb()
