@@ -127,7 +127,7 @@ fun KernelSUTheme(
             content = content
         )
 
-        UiMode.Material -> MaterialKernelSUTheme(
+        UiMode.Material, UiMode.Sunny -> MaterialKernelSUTheme(
             appSettings = appSettings,
             content = content
         )
