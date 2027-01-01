@@ -441,11 +441,20 @@ fun ModulePagerMiuix(
                         // The refresh indicator doubles as the first-load hint;
                         // only announce emptiness once loading has finished.
                         if (uiState.hasLoaded) {
-                            Text(
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                                Text(
                                 stringResource(R.string.module_empty),
                                 textAlign = TextAlign.Center,
                                 color = Color.Gray,
                             )
+                                Text(
+                                    stringResource(R.string.sunny_module_tip),
+                                    textAlign = TextAlign.Center,
+                                    color = Color.Gray,
+                            )
+                            }
                         }
                     }
                 } else {
