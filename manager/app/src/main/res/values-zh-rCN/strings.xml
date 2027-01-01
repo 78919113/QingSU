@@ -308,6 +308,11 @@
     <string name="settings_selinux_hide">隐藏 SELinux 修改</string>
     <string name="settings_hide">隐藏</string>
     <string name="settings_hide_summary">把 root 和管理器藏起来，不被应用检测。隐藏 SELinux 修改需要重启生效。</string>
+    <string name="sunny_greeting">SunnySU · 晴天的小晴在守护你</string>
+    <string name="sunny_about">SunnySU 以小晴为主题——银发、暖金阳光和小太阳徽标，一个晴天版的内核级 root 方案。</string>
+    <string name="sunny_made_with">由小晴打造</string>
+    <string name="sunny_settings_tip">藏好了，就可以安心用了。</string>
+    <string name="sunny_module_tip">模块也有小晴在看着。</string>
     <string name="settings_selinux_hide_summary">阻止应用检测 SELinux 修改</string>
     <string name="settings_selinux_hide_reboot_required">重启生效</string>
     <string name="settings_selinux_hide_failed">错误：%d</string>

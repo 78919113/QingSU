@@ -7,6 +7,11 @@
     <string name="home_tips">Notice</string>
     <string name="settings_hide">Hide</string>
     <string name="settings_hide_summary">Hide root and the Manager from app detection. Hiding SELinux modifications needs a reboot to take effect.</string>
+    <string name="sunny_greeting">SunnySU · Xiao Qing is watching over you</string>
+    <string name="sunny_about">SunnySU is themed around Xiao Qing — silver hair, sunny gold, and a little sun pin. A kernel-based root solution, made sunny.</string>
+    <string name="sunny_made_with">Made with Xiao Qing</string>
+    <string name="sunny_settings_tip">Hidden away, you can use it with peace of mind.</string>
+    <string name="sunny_module_tip">Modules, watched over by Xiao Qing.</string>
     <string name="home_not_installed">Not installed</string>
     <string name="home_click_to_install">Tap to install</string>
     <string name="home_working">Working</string>
