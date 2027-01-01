@@ -115,7 +115,7 @@ fun AppProfileTemplateScreen() {
                     requestKey,
                 )
 
-                UiMode.Material -> navigator.push(
+                UiMode.Material, UiMode.Sunny -> navigator.push(
                     Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false)
                 )
             }
@@ -127,7 +127,7 @@ fun AppProfileTemplateScreen() {
                     requestKey,
                 )
 
-                UiMode.Material -> navigator.push(
+                UiMode.Material, UiMode.Sunny -> navigator.push(
                     Route.TemplateEditor(template, !template.local)
                 )
             }
@@ -141,7 +141,7 @@ fun AppProfileTemplateScreen() {
             snackBarHost = miuixSnackbarHost,
         )
 
-        UiMode.Material -> AppProfileTemplateScreenMaterial(
+        UiMode.Material, UiMode.Sunny -> AppProfileTemplateScreenMaterial(
             state = uiState,
             actions = actions,
             snackBarHost = snackBarHost,
