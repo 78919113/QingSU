@@ -199,38 +199,6 @@ fun SettingPagerMaterial(
                             )
                         },
                         {
-                            val umountSummary = when (uiState.kernelUmountStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_kernel_umount_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.LayersClear,
-                                title = stringResource(id = R.string.settings_kernel_umount),
-                                summary = umountSummary,
-                                enabled = uiState.kernelUmountStatus == "supported",
-                                checked = uiState.isKernelUmountEnabled,
-                                onCheckedChange = actions.onSetKernelUmountEnabled
-                            )
-                        },
-                        {
-                            val selinuxHideSummary = when (uiState.selinuxHideStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_selinux_hide_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.Security,
-                                title = stringResource(id = R.string.settings_selinux_hide),
-                                summary = selinuxHideSummary,
-                                enabled = uiState.selinuxHideStatus == "supported",
-                                checked = uiState.isSelinuxHideEnabled,
-                                onCheckedChange = actions.onSetSelinuxHideEnabled
-                            )
-                        },
-                        {
                             val sulogSummary = when (uiState.sulogStatus) {
                                 "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
                                 "managed" -> stringResource(id = R.string.feature_status_managed_summary)
@@ -290,10 +258,47 @@ fun SettingPagerMaterial(
                         },
                     )
                 )
-
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
                     content = listOf(
+            {
+                SegmentedListItem(
+                    headlineCntent = { Text(stringResource(R.string.settings_hide))},
+                    supportingContent = { Text(stringResource(R.string.settings_hide_summary))},
+                )
+            },
+                        {
+                            val umountSummary = when (uiState.kernelUmountStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_kernel_umount_summary)
+                            }
+                            SegmentedSwitchItem(
+                                icon = Icons.Filled.LayersClear,
+                                title = stringResource(id = R.string.settings_kernel_umount),
+                                summary = umountSummary,
+                                enabled = uiState.kernelUmountStatus == "supported",
+                                checked = uiState.isKernelUmountEnabled,
+                                onCheckedChange = actions.onSetKernelUmountEnabled
+                            )
+                        },
+                        {
+                            val selinuxHideSummary = when (uiState.selinuxHideStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_selinux_hide_summary)
+                            }
+                            SegmentedSwitchItem(
+                                icon = Icons.Filled.Security,
+                                title = stringResource(id = R.string.settings_selinux_hide),
+                                summary = selinuxHideSummary,
+                                enabled = uiState.selinuxHideStatus == "supported",
+                                checked = uiState.isSelinuxHideEnabled,
+                                onCheckedChange = actions.onSetSelinuxHideEnabled
+                            )
+                        },
                         {
                             SegmentedSwitchItem(
                                 icon = Icons.AutoMirrored.Filled.Rule,
@@ -303,6 +308,12 @@ fun SettingPagerMaterial(
                                 onCheckedChange = actions.onSetDefaultUmountModules
                             )
                         },
+            )
+        )
+
+                SegmentedColumn(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                    content = listOf(
                         {
                             SegmentedSwitchItem(
                                 icon = Icons.Filled.DeveloperMode,
