@@ -289,6 +289,6 @@ fun InstallScreen() {
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)
-        UiMode.Material -> InstallScreenMaterial(state, actions, snackbarHost)
+        UiMode.Material, UiMode.Sunny -> InstallScreenMaterial(state, actions, snackbarHost)
     }
 }
