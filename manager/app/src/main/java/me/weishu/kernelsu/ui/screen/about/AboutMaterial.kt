@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
@@ -94,6 +95,14 @@ fun AboutScreenMaterial(
                         text = state.versionName,
                         fontSize = MaterialTheme.typography.bodyMedium.fontSize
                     )
+                    Text(
+                        text = stringResource(R.string.sunny_about),
+                        style = MaterialTheme.typography.bodyMedium
+            )
+                    Text(
+                        text = stringResource(R.string.sunny_made_with),
+                        style = MaterialTheme.typography.bodySmall
+            )
                 }
             }
             item {
