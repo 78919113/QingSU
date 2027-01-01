@@ -300,7 +300,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     when (uiMode) {
-                        UiMode.Material -> androidx.compose.material3.Scaffold(
+                        UiMode.Material, UiMode.Sunny -> androidx.compose.material3.Scaffold(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ) {
                             IntentDispatcher(intentChannel = intentChannel)
@@ -429,7 +429,7 @@ fun MainScreen(
         NavigationBadgeState()
     }
     val surfaceColor = when (uiMode) {
-        UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
+        UiMode.Material, UiMode.Sunny -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
         UiMode.Miuix -> MiuixTheme.colorScheme.surface
     }
     val blurBackdrop = rememberBlurBackdrop(uiMode == UiMode.Miuix && enableBlur && !useNavigationRail && !enableFloatingBottomBar)
@@ -501,7 +501,7 @@ fun MainScreen(
             val navBarBottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
 
             when (uiMode) {
-                UiMode.Material -> androidx.compose.material3.Scaffold(
+                UiMode.Material, UiMode.Sunny -> androidx.compose.material3.Scaffold(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ) {
                     Row {
@@ -541,7 +541,7 @@ fun MainScreen(
             }
 
             when (uiMode) {
-                UiMode.Material -> androidx.compose.material3.Scaffold(
+                UiMode.Material, UiMode.Sunny -> androidx.compose.material3.Scaffold(
                     bottomBar = bottomBar,
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ) { innerPadding ->
@@ -578,7 +578,7 @@ private fun MainPagerPage(
     val shouldFreeze = remember(freeze) { { freeze.value } }
     when (uiMode) {
         UiMode.Miuix -> WithMiuixPageRailInsets(shouldFreeze, content)
-        UiMode.Material -> Box(remember(shouldFreeze) { Modifier.keepPageWidthWhileFrozen(shouldFreeze) }) { content() }
+        UiMode.Material, UiMode.Sunny -> Box(remember(shouldFreeze) { Modifier.keepPageWidthWhileFrozen(shouldFreeze) }) { content() }
     }
 }
 
