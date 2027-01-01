@@ -146,7 +146,7 @@ fun AppProfileScreen(uid: Int) {
             actions = actions,
         )
 
-        UiMode.Material -> AppProfileScreenMaterial(
+        UiMode.Material, UiMode.Sunny -> AppProfileScreenMaterial(
             state = state,
             actions = actions,
             snackBarHost = snackbarHost,
