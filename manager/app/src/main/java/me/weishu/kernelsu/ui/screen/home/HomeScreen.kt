@@ -17,6 +17,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.magica.MagicaService
+import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
@@ -62,9 +64,21 @@ fun HomePager(
 
     // 首页已改成 mochi-compose 的 iOS 风格（HomeMochi.kt），两种模式都走它，
     // 底栏、导航和其他页面仍走原来的 Material / Miuix。
-    HomePagerMochi(
+    when (LocalUiMode.current) {
+        UiMode.Sunny -> HomePagerSunny(
+            state = uiState,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
+        UiMode.Miuix -> HomePagerMiuix(
         state = uiState,
         actions = actions,
         bottomInnerPadding = bottomInnerPadding,
-    )
+        )
+        UiMode.Material -> HomePagerMaterial(
+            state = uiState,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
+    }
 }
