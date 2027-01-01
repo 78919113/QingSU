@@ -23,7 +23,7 @@ fun AppProfileConfig(
             onProfileChange = onProfileChange
         )
 
-        UiMode.Material -> AppProfileConfigMaterial(
+        UiMode.Material, UiMode.Sunny -> AppProfileConfigMaterial(
             modifier = modifier,
             fixedName = fixedName,
             enabled = enabled,
@@ -48,7 +48,7 @@ fun RootProfileConfig(
             onProfileChange = onProfileChange
         )
 
-        UiMode.Material -> RootProfileConfigMaterial(
+        UiMode.Material, UiMode.Sunny -> RootProfileConfigMaterial(
             modifier = modifier,
             enabled = enabled,
             profile = profile,
@@ -74,7 +74,7 @@ fun TemplateConfig(
             onProfileChange = onProfileChange
         )
 
-        UiMode.Material -> TemplateConfigMaterial(
+        UiMode.Material, UiMode.Sunny -> TemplateConfigMaterial(
             profile = profile,
             onViewTemplate = onViewTemplate,
             onManageTemplate = onManageTemplate,
