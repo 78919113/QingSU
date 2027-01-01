@@ -29,9 +29,8 @@ fun AboutScreen() {
         onBack = dropUnlessResumed { navigator.pop() },
         onOpenLink = uriHandler::openUri,
     )
-
     when (LocalUiMode.current) {
         UiMode.Miuix -> AboutScreenMiuix(state, actions)
-        UiMode.Material -> AboutScreenMaterial(state, actions)
+        UiMode.Material, UiMode.Sunny -> AboutScreenMaterial(state, actions)
     }
 }
