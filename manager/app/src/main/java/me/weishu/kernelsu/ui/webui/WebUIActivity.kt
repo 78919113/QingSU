@@ -127,7 +127,7 @@ private fun LoadingContent() {
             }
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Sunny -> {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
