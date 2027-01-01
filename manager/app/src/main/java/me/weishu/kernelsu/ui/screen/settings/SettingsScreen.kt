@@ -64,6 +64,6 @@ fun SettingPager(
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding)
-        UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
+        UiMode.Material, UiMode.Sunny -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
     }
 }
