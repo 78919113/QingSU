@@ -290,7 +290,7 @@ fun SettingPagerMaterial(
                     content = listOf(
             {
                 SegmentedListItem(
-                    headlineCntent = { Text(stringResource(R.string.settings_hide))},
+                    headlineContent = { Text(stringResource(R.string.settings_hide))},
                     supportingContent = { Text(stringResource(R.string.settings_hide_summary))},
                 )
             },
