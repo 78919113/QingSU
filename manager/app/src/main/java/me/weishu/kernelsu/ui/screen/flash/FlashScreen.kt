@@ -112,6 +112,6 @@ fun FlashScreen(
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> FlashScreenMiuix(state, actions)
-        UiMode.Material -> FlashScreenMaterial(state, actions, snackbarHost)
+        UiMode.Material, UiMode.Sunny -> FlashScreenMaterial(state, actions, snackbarHost)
     }
 }
