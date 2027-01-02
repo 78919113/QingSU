@@ -1,40 +1,38 @@
 package me.weishu.kernelsu.ui.screen.home
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.DeveloperBoard
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.filled.VolunteerActivism
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,371 +40,349 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.LocalTime
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.util.getManagerVersion
-import me.weishu.kernelsu.ui.util.getSepolicyStatus
-import me.weishu.kernelsu.ui.util.getSuVersion
+import me.weishu.kernelsu.ui.component.material.SegmentedColumn
+import me.weishu.kernelsu.ui.component.material.SegmentedListItem
+import me.weishu.kernelsu.ui.component.material.TonalCard
+import me.weishu.kernelsu.ui.component.statustag.StatusTag
 
-// Sunny 首页：Material 3 风格，不用 mochi 组件。
-// 之前版本用 mochiColors() / MochiCard / MochiSection，在 OPPO Find X8 上切到 Sunny 就闪退；
-// Material 首页（HomeMaterial.kt）用 MaterialTheme + Material3 Card，能正常打开，所以 Sunny 首页也改用同一套。
-// 小晴元素：太阳图标（点一下旋转）、按时段问候、小晴头像问候卡、底部“由小晴打造”。
-
+/**
+ * Sunny 首页：Material 3 风格，不用 mochi 组件。
+ *
+ * 之前版本用 mochi-compose（MochiIosTheme / MochiListSection / MochiListRow 等），
+ * 在 OPPO Find X8 上切到 Sunny 就闪退；Material 首页（HomeMaterial.kt）用同一套
+ * Material 3 组件能正常打开，所以 Sunny 首页也改用 Material 3，只保留小晴元素。
+ * 内容和旧版 Sunny 首页完全一样：小晴问候卡、提醒、状态、版本信息、了解更多、底部署名。
+ */
 @Composable
 fun HomePagerSunny(
     state: HomeUiState,
     actions: HomeActions,
     bottomInnerPadding: Dp,
 ) {
-    var showSunny by remember { mutableStateOf(false) }
-    var sunnyRotation by remember { mutableStateOf(0f) }
-    val sunnyScale by animateFloatAsState(
-        targetValue = if (showSunny) 1.2f else 1f,
-        animationSpec = tween(durationMillis = 500)
-    )
-    val sunnyAlpha by animateFloatAsState(
-        targetValue = if (showSunny) 1f else 0.7f,
-        animationSpec = tween(durationMillis = 500)
-    )
-    val sunnyRotationAnim by animateFloatAsState(
-        targetValue = sunnyRotation,
-        animationSpec = tween(durationMillis = 1000)
-    )
-
-    LazyColumn(
+    Column(
         modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(bottom = bottomInnerPadding),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-        item {
-            HomeSunnyTopBar(
-                state = state,
-                onSunnyClick = {
-                    showSunny = !showSunny
-                    sunnyRotation += 360f
-                },
-                sunnyRotation = sunnyRotationAnim,
-                sunnyScale = sunnyScale,
-                sunnyAlpha = sunnyAlpha
-            )
-        }
-        item {
-            SunnyXiaoQingCard(
-                sunnyRotation = sunnyRotationAnim,
-                sunnyScale = sunnyScale,
-                sunnyAlpha = sunnyAlpha
-            )
-        }
-        item {
-            SunnyKernelCard(
-                state = state,
-                onClick = { actions.onKernelClick() }
-            )
-        }
-        item {
-            SunnySystemCard(state = state)
-        }
-        item {
-            SunnyShortcuts(actions = actions)
-        }
-        item {
-            SunnyFooter()
-        }
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
+        Spacer(modifier = Modifier.height(4.dp))
 
-@Composable
-private fun HomeSunnyTopBar(
-    state: HomeUiState,
-    onSunnyClick: () -> Unit,
-    sunnyRotation: Float,
-    sunnyScale: Float,
-    sunnyAlpha: Float,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column {
-            Text(
-                text = stringResource(R.string.home_sunny_title),
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = stringResource(R.string.home_sunny_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
-            )
-        }
-        Image(
-            painter = painterResource(R.drawable.ic_sunny),
-            contentDescription = stringResource(R.string.home_sunny_icon_desc),
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
-                .clickable { onSunnyClick() }
-                .rotate(sunnyRotation)
-                .scale(sunnyScale)
-                .alpha(sunnyAlpha),
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-            contentScale = ContentScale.Fit
-        )
-    }
-}
-
-@Composable
-private fun SunnyXiaoQingCard(
-    sunnyRotation: Float,
-    sunnyScale: Float,
-    sunnyAlpha: Float,
-) {
-    val sunnyGreeting = when (LocalTime.now().hour) {
-        in 5..11 -> stringResource(R.string.home_sunny_greeting_morning)
-        in 12..17 -> stringResource(R.string.home_sunny_greeting_afternoon)
-        in 18..22 -> stringResource(R.string.home_sunny_greeting_evening)
-        else -> stringResource(R.string.home_sunny_greeting_night)
-    }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(16.dp)
-    ) {
+        // 小晴问候卡
+        val sunnyGreeting = stringResource(R.string.sunny_greeting)
         Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_launcher_sunny),
                 contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .rotate(sunnyRotation)
-                    .scale(sunnyScale)
-                    .alpha(sunnyAlpha),
-                contentScale = ContentScale.Crop
             )
-            Spacer(modifier = Modifier.width(12.dp))
             Column {
+                Text(text = "Xiao Qing")
                 Text(
                     text = sunnyGreeting,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.sunny_greeting),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-    }
-}
 
-@Composable
-private fun SunnyKernelCard(
-    state: HomeUiState,
-    onClick: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.home_sunny_kernel_status),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
+        // 提醒：有更新 / 需要新内核 / 需要新管理器 / GKI / LKM 更新 / root 失败时，
+        // 原来是散在页面顶部的警告卡，这里收成一组，点一下能进安装。
+        val warnings = buildList {
+            if (state.hasUpdate) add(stringResource(R.string.new_version_available, state.latestVersionInfo.versionCode))
+            if (state.showManagerPrBuildWarning) add(stringResource(R.string.home_pr_build_warning))
+            if (state.showKernelPrBuildWarning) add(stringResource(R.string.home_pr_kernel_warning))
+            if (state.showGkiWarning) add(stringResource(R.string.home_gki_warning))
+            if (state.requiresNewKernel) add(
+                stringResource(
+                    if (state.canInstallKernelUpdate) R.string.require_kernel_version else R.string.require_kernel_version_gki
                 )
-                Text(
-                    text = if (state.isKernelWorking) stringResource(R.string.home_sunny_working) else stringResource(R.string.home_sunny_not_working),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                    color = if (state.isKernelWorking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.home_sunny_kernel_version, state.kernelVersion),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.home_sunny_su_version, getSuVersion()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-            )
+            if (state.requiresNewManager) add(stringResource(R.string.require_manager_version))
+            if (state.showLkmUpdate) add(stringResource(R.string.home_lkm_update_available))
+            if (state.showRootWarning) add(stringResource(R.string.grant_root_failed))
         }
-    }
-}
-
-@Composable
-private fun SunnySystemCard(state: HomeUiState) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        if (warnings.isNotEmpty()) {
             Text(
-                text = stringResource(R.string.home_sunny_device_info),
+                text = stringResource(R.string.home_tips),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 8.dp)
+                color = MaterialTheme.colorScheme.onBackground
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.home_sunny_android_version),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                )
-                Text(
-                    text = state.androidVersion,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.home_sunny_selinux_status),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                )
-                Text(
-                    text = getSepolicyStatus(),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.home_sunny_manager_version),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                )
-                Text(
-                    text = getManagerVersion(),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
+            warnings.forEach { message ->
+                SunnyWarningCard(
+                    message = message,
+                    onClick = actions.onInstallClick
                 )
             }
         }
-    }
-}
 
-@Composable
-private fun SunnyShortcuts(
-    actions: HomeActions,
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+        // 状态：绿勾 / 警告 / 禁止，副标题给版本或点此安装，
+        // 右边是 LKM / GKI 运行模式角标，点整行进安装页。
+        val ksuActive = state.ksuVersion != null
+        val notInstalled = !ksuActive && state.kernelVersion.isGKI()
+        val statusTitle = when {
+            ksuActive -> stringResource(R.string.home_working)
+            notInstalled -> stringResource(R.string.home_not_installed)
+            else -> stringResource(R.string.home_unsupported)
+        }
+        val statusSummary = when {
+            ksuActive -> stringResource(R.string.home_working_version, "${state.ksuVersion}-${state.kernelUAPIVersion}")
+            notInstalled -> stringResource(R.string.home_click_to_install)
+            else -> stringResource(R.string.home_unsupported_reason)
+        }
+        val workingMode = if (ksuActive) {
+            when (state.lkmMode) {
+                null -> ""
+                true -> "LKM"
+                else -> "GKI"
+            }
+        } else ""
+        val statusIcon = when {
+            ksuActive -> Icons.Rounded.CheckCircle
+            notInstalled -> Icons.Rounded.Warning
+            else -> Icons.Rounded.Block
+        }
         Text(
-            text = stringResource(R.string.home_sunny_shortcuts),
+            text = stringResource(R.string.home_status),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            color = MaterialTheme.colorScheme.onBackground
         )
-        Row(
+        SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
+            item {
+                SegmentedListItem(
+                    onClick = {
+                        if (!state.isLateLoadMode) actions.onInstallClick()
+                    },
+                    headlineContent = { Text(text = statusTitle) },
+                    supportingContent = { Text(text = statusSummary) },
+                    leadingContent = { Icon(statusIcon, contentDescription = statusTitle) },
+                    trailingContent = if (workingMode.isNotEmpty()) {
+                        {
+                            StatusTag(
+                                label = workingMode,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                backgroundColor = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+            if (ksuActive && state.isSafeMode) {
+                item {
+                    SegmentedListItem(
+                        headlineContent = { Text(stringResource(R.string.safe_mode)) }
+                    )
+                }
+            }
+            if (ksuActive && state.isLateLoadMode) {
+                item {
+                    SegmentedListItem(
+                        headlineContent = { Text(stringResource(R.string.jailbreak_mode)) }
+                    )
+                }
+            }
+            if (state.showCustomLkmBadge) {
+                item {
+                    SegmentedListItem(
+                        headlineContent = { Text(stringResource(R.string.home_lkm_custom)) }
+                    )
+                }
+            }
+        }
+
+        // 版本信息：管理器版本、内核版本、机型、指纹、SELinux、Seccomp。
+        Text(
+            text = stringResource(R.string.home_device_info),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        SunnyInfoCard(systemInfo = state.systemInfo)
+
+        // 了解更多：支持作者、了解 KernelSU，点一下打开链接。
+        Text(
+            text = stringResource(R.string.home_more),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        SunnySupportLinks(onOpenUrl = actions.onOpenUrl)
+
+        val sunnyMadeWith = stringResource(R.string.sunny_made_with)
+        Text(
+            text = "SunnySU · $sunnyMadeWith",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        )
+        Spacer(modifier = Modifier.height(bottomInnerPadding + 16.dp))
+    }
+}
+
+@Composable
+private fun SunnyWarningCard(
+    message: String,
+    onClick: (() -> Unit)? = null,
+) {
+    val content = @Composable {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            SunnyIconText(
-                icon = R.drawable.ic_install,
-                text = stringResource(R.string.home_sunny_install),
-                onClick = { actions.onInstallClick() }
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onTertiaryContainer
             )
-            SunnyIconText(
-                icon = R.drawable.ic_superuser,
-                text = stringResource(R.string.home_sunny_superuser),
-                onClick = { actions.onSuperuserClick() }
-            )
-            SunnyIconText(
-                icon = R.drawable.ic_module,
-                text = stringResource(R.string.home_sunny_module),
-                onClick = { actions.onModuleClick() }
-            )
+        }
+    }
+    if (onClick != null) {
+        TonalCard(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            onClick = onClick,
+            content = content
+        )
+    } else {
+        TonalCard(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun SunnyInfoCard(
+    systemInfo: SystemInfo,
+    modifier: Modifier = Modifier,
+) {
+    @Composable
+    fun InfoCardItem(
+        icon: ImageVector,
+        label: String,
+        content: String,
+        modifier: Modifier = Modifier,
+    ) {
+        SegmentedListItem(
+            modifier = modifier,
+            headlineContent = { Text(text = label, style = MaterialTheme.typography.bodyLarge) },
+            leadingContent = { Icon(imageVector = icon, contentDescription = label) },
+            supportingContent = {
+                Text(
+                    text = content,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
+    }
+
+    val selinuxDisplay = when (systemInfo.selinuxStatus) {
+        "Enforcing" -> stringResource(R.string.selinux_status_enforcing)
+        "Permissive" -> stringResource(R.string.selinux_status_permissive)
+        "Disabled" -> stringResource(R.string.selinux_status_disabled)
+        else -> stringResource(R.string.selinux_status_unknown)
+    }
+    val seccompDisplay = when (systemInfo.seccompStatus) {
+        -1 -> stringResource(R.string.seccomp_status_not_supported)
+        0 -> stringResource(R.string.seccomp_status_disabled)
+        1 -> stringResource(R.string.seccomp_status_strict)
+        2 -> stringResource(R.string.seccomp_status_filter)
+        else -> stringResource(R.string.seccomp_status_unknown)
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(13.dp),
+    ) {
+        SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
+            item {
+                InfoCardItem(
+                    icon = Icons.Filled.Tag,
+                    label = stringResource(R.string.home_manager_version),
+                    content = systemInfo.managerVersion,
+                )
+            }
+            item {
+                InfoCardItem(
+                    icon = Icons.Filled.DeveloperBoard,
+                    label = stringResource(R.string.home_kernel),
+                    content = systemInfo.kernelVersion,
+                )
+            }
+            item {
+                InfoCardItem(
+                    icon = Icons.Filled.Smartphone,
+                    label = stringResource(R.string.home_device_model),
+                    content = systemInfo.deviceModel,
+                )
+            }
+            item {
+                InfoCardItem(
+                    icon = Icons.Filled.Fingerprint,
+                    label = stringResource(R.string.home_fingerprint),
+                    content = systemInfo.fingerprint,
+                )
+            }
+        }
+        SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
+            item {
+                InfoCardItem(
+                    icon = Icons.Filled.Security,
+                    label = stringResource(R.string.home_selinux_status),
+                    content = selinuxDisplay,
+                )
+            }
+            item {
+                InfoCardItem(
+                    icon = Icons.Filled.FilterList,
+                    label = stringResource(R.string.home_seccomp_status),
+                    content = seccompDisplay,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun SunnyIconText(
-    icon: Int,
-    text: String,
-    onClick: () -> Unit,
+private fun SunnySupportLinks(
+    onOpenUrl: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .clickable { onClick() }
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Image(
-            painter = painterResource(icon),
-            contentDescription = text,
-            modifier = Modifier.size(24.dp),
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center
-        )
-    }
-}
+    val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
 
-@Composable
-private fun SunnyFooter() {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "SunnySU · " + stringResource(R.string.sunny_made_with),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.home_sunny_version, getManagerVersion()),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
+    SegmentedColumn(modifier = modifier.fillMaxWidth()) {
+        item {
+            SegmentedListItem(
+                onClick = { onOpenUrl("https://patreon.com/weishu") },
+                headlineContent = { Text(stringResource(R.string.home_support_title)) },
+                supportingContent = { Text(stringResource(R.string.home_support_content)) },
+                leadingContent = {
+                    Icon(Icons.Filled.VolunteerActivism, stringResource(R.string.home_support_title))
+                },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+            )
+        }
+        item {
+            SegmentedListItem(
+                onClick = { onOpenUrl(learnMoreUrl) },
+                headlineContent = { Text(stringResource(R.string.home_learn_kernelsu)) },
+                supportingContent = { Text(stringResource(R.string.home_click_to_learn_kernelsu)) },
+                leadingContent = {
+                    Icon(Icons.AutoMirrored.Filled.MenuBook, stringResource(R.string.home_learn_kernelsu))
+                },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+            )
+        }
     }
 }
