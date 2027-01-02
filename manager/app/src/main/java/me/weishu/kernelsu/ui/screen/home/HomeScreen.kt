@@ -65,7 +65,7 @@ fun HomePager(
     // 首页已改成 mochi-compose 的 iOS 风格（HomeMochi.kt），两种模式都走它，
     // 底栏、导航和其他页面仍走原来的 Material / Miuix。
     when (LocalUiMode.current) {
-        UiMode.Sunny -> HomePagerMaterial(
+        UiMode.Sunny -> HomePagerSunny(
             state = uiState,
             actions = actions,
             bottomInnerPadding = bottomInnerPadding,
