@@ -10,7 +10,7 @@ enum class UiMode(val value: String) {
             Material.value -> Material
             else -> Miuix
         }
-        val DEFAULT_VALUE = Sunny.value
+        val DEFAULT_VALUE = Material.value
     }
 }
 val LocalUiMode = staticCompositionLocalOf { UiMode.Sunny }
