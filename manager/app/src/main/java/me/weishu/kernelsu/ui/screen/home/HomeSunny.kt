@@ -58,7 +58,7 @@ fun HomePagerSunny(
         ) {
             Spacer(modifier = Modifier.height(4.dp))
             val sunnyGreeting = stringResource(R.string.sunny_greeting)
-Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Image(painter = painterResource(R.drawable.ic_launcher_sunny), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(40.dp).clip(CircleShape)) Column { Text(text = "Xiao Qing") Text(text = sunnyGreeting, style = MochiTheme.textStyles.footnote, color = MochiTheme.colorScheme.onSurfaceVariant) } }
+Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Image(painter = painterResource(R.drawable.ic_launcher_sunny), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(40.dp).clip(CircleShape)); Column { Text(text = "Xiao Qing"); Text(text = sunnyGreeting, style = MochiTheme.textStyles.footnote, color = MochiTheme.colorScheme.onSurfaceVariant) } }
 
             // 提醒：有更新 / 需要新内核 / 需要新管理器 / GKI / LKM 更新 / root 失败时，
             // 原来是散在页面顶部的警告卡，这里收成一组 iOS 风格的行，点一下能进安装。
